@@ -135,7 +135,7 @@ export function Navbar({
               </>
             ) : (
               <div className="hidden items-center gap-2.5 sm:flex">
-                <Link href="/login">
+                <Link href="/auth/login">
                   <Button
                     variant="ghost"
                     size="sm"
@@ -173,7 +173,7 @@ export function Navbar({
 
         {/* Mobile Navigation Dropdown */}
         {isMenuOpen && (
-          <div className="border-t border-white/20 bg-slate-950/80 dark:bg-black/80 backdrop-blur-2xl rounded-b-2xl pb-4 pt-2 md:hidden shadow-2xl space-y-1 px-2 mt-2">
+          <div className="border-t border-white/25 border-t-white-40 bg-slate-950/30 dark:bg-white/10 backdrop-blur-2xl rounded-2xl p-3 md:hidden shadow-2xl space-y-1 mt-2">
             {navLinks.map((link) => {
               const Icon = link.icon
               return (
