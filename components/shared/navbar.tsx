@@ -75,28 +75,31 @@ export function Navbar({
   const navLinks = getNavLinks()
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <nav className="sticky top-0 z-50 border-b border-white/20 border-t-white/30 bg-slate-950/20 dark:bg-black/30 backdrop-blur-xl shadow-lg transition-all">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
+          
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 font-bold">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <Home className="h-5 w-5" />
+          <Link href="/" className="flex items-center gap-2.5 font-bold group">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/30 bg-primary/80 text-white shadow-inner backdrop-blur-md transition-transform group-hover:scale-105">
+              <Home className="h-5 w-5 text-white drop-shadow-xs" />
             </div>
-            <span className="hidden text-xl sm:inline">RentNest</span>
+            <span className="hidden text-xl font-extrabold tracking-tight text-white drop-shadow-md sm:inline">
+              RentNest
+            </span>
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden items-center gap-1 md:flex">
+          <div className="hidden items-center gap-1.5 md:flex">
             {navLinks.map((link) => {
               const Icon = link.icon
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted hover:text-accent-foreground"
+                  className="inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium text-slate-100 drop-shadow-xs transition-all hover:bg-white/15 hover:text-white hover:shadow-xs"
                 >
-                  <Icon className="h-4 w-4" />
+                  <Icon className="h-4 w-4 text-white" />
                   <span>{link.label}</span>
                 </Link>
               )
@@ -104,41 +107,50 @@ export function Navbar({
           </div>
 
           {/* Right Section */}
-          <div className="flex items-center gap-2">
-            {isAuthenticated && (
+          <div className="flex items-center gap-3">
+            {isAuthenticated ? (
               <>
-                <div className="hidden items-center gap-2 sm:flex">
+                <div className="hidden items-center gap-3 sm:flex">
                   <div className="flex flex-col text-right text-sm">
-                    <span className="font-medium text-foreground">
+                    <span className="font-semibold text-white drop-shadow-xs">
                       {userName || "User"}
                     </span>
-                    <span className="text-xs text-muted-foreground capitalize">
+                    <span className="text-xs text-slate-200 capitalize font-medium drop-shadow-xs">
                       {userRole || "Guest"}
                     </span>
                   </div>
-                  <div className="h-8 w-8 rounded-full bg-muted" />
+                  <div className="h-9 w-9 rounded-full border border-white/30 bg-white/20 p-0.5 shadow-inner backdrop-blur-md flex items-center justify-center text-white font-bold text-xs">
+                    {(userName || "U").charAt(0).toUpperCase()}
+                  </div>
                 </div>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={onLogout}
-                  className="hidden gap-2 sm:flex"
+                  className="hidden gap-2 sm:flex border border-white/20 bg-white/10 text-white hover:bg-white/20 backdrop-blur-md"
                 >
                   <LogOut className="h-4 w-4" />
                   <span>Logout</span>
                 </Button>
               </>
-            )}
-
-            {!isAuthenticated && (
-              <div className="hidden items-center gap-2 sm:flex">
+            ) : (
+              <div className="hidden items-center gap-2.5 sm:flex">
                 <Link href="/login">
-                  <Button variant="ghost" size="sm">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-white hover:bg-white/15 hover:text-white font-medium"
+                  >
                     Sign In
                   </Button>
                 </Link>
                 <Link href="/signup">
-                  <Button size="sm">Sign Up</Button>
+                  <Button
+                    size="sm"
+                    className="font-semibold bg-white text-slate-950 hover:bg-slate-100 shadow-md border border-white"
+                  >
+                    Sign Up
+                  </Button>
                 </Link>
               </div>
             )}
@@ -146,7 +158,7 @@ export function Navbar({
             {/* Mobile Menu Button */}
             <button
               onClick={toggleMenu}
-              className="inline-flex items-center justify-center rounded-md p-2 text-foreground transition-colors hover:bg-muted md:hidden"
+              className="inline-flex items-center justify-center rounded-lg p-2 text-white border border-white/20 bg-white/10 transition-colors hover:bg-white/20 md:hidden backdrop-blur-md"
               aria-label="Toggle menu"
               aria-expanded={isMenuOpen}
             >
@@ -159,74 +171,74 @@ export function Navbar({
           </div>
         </div>
 
-        {/* Mobile Navigation */}
+        {/* Mobile Navigation Dropdown */}
         {isMenuOpen && (
-          <div className="border-t border-border bg-background pb-4 md:hidden">
-            <div className="space-y-1 pt-2">
-              {navLinks.map((link) => {
-                const Icon = link.icon
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted hover:text-accent-foreground"
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    <Icon className="h-4 w-4" />
-                    <span>{link.label}</span>
-                  </Link>
-                )
-              })}
+          <div className="border-t border-white/20 bg-slate-950/80 dark:bg-black/80 backdrop-blur-2xl rounded-b-2xl pb-4 pt-2 md:hidden shadow-2xl space-y-1 px-2 mt-2">
+            {navLinks.map((link) => {
+              const Icon = link.icon
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white/15"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  <Icon className="h-4 w-4 text-white" />
+                  <span>{link.label}</span>
+                </Link>
+              )
+            })}
 
-              {isAuthenticated && (
-                <>
-                  <hr className="my-2 border-border" />
-                  <div className="flex items-center gap-3 px-3 py-2">
-                    <div className="h-8 w-8 rounded-full bg-muted" />
-                    <div className="flex flex-col">
-                      <span className="text-sm font-medium text-foreground">
-                        {userName || "User"}
-                      </span>
-                      <span className="text-xs text-muted-foreground capitalize">
-                        {userRole || "Guest"}
-                      </span>
-                    </div>
+            {isAuthenticated ? (
+              <>
+                <hr className="my-2 border-white/15" />
+                <div className="flex items-center gap-3 px-3 py-2">
+                  <div className="h-8 w-8 rounded-full border border-white/30 bg-white/20 flex items-center justify-center text-white text-xs font-bold">
+                    {(userName || "U").charAt(0).toUpperCase()}
                   </div>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      onLogout?.()
-                      setIsMenuOpen(false)
-                    }}
-                    className="w-full justify-start gap-2"
-                  >
-                    <LogOut className="h-4 w-4" />
-                    <span>Logout</span>
-                  </Button>
-                </>
-              )}
-
-              {!isAuthenticated && (
-                <>
-                  <hr className="my-2 border-border" />
-                  <Link href="/login">
+                  <div className="flex flex-col">
+                    <span className="text-sm font-semibold text-white">
+                      {userName || "User"}
+                    </span>
+                    <span className="text-xs text-slate-300 capitalize">
+                      {userRole || "Guest"}
+                    </span>
+                  </div>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    onLogout?.()
+                    setIsMenuOpen(false)
+                  }}
+                  className="w-full justify-start gap-2 text-white hover:bg-white/15 mt-1"
+                >
+                  <LogOut className="h-4 w-4" />
+                  <span>Logout</span>
+                </Button>
+              </>
+            ) : (
+              <>
+                <hr className="my-2 border-white/15" />
+                <div className="flex flex-col gap-2 pt-1">
+                  <Link href="/login" onClick={() => setIsMenuOpen(false)}>
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="w-full justify-start"
+                      className="w-full justify-center text-white hover:bg-white/15 border border-white/20"
                     >
                       Sign In
                     </Button>
                   </Link>
-                  <Link href="/signup">
-                    <Button size="sm" className="w-full justify-start">
+                  <Link href="/signup" onClick={() => setIsMenuOpen(false)}>
+                    <Button size="sm" className="w-full justify-center bg-white text-slate-950 hover:bg-slate-100 font-semibold">
                       Sign Up
                     </Button>
                   </Link>
-                </>
-              )}
-            </div>
+                </div>
+              </>
+            )}
           </div>
         )}
       </div>
