@@ -2,6 +2,7 @@ import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import { Navbar } from '@/components/shared/navbar'
+import { Toaster } from '@/components/ui/sonner'
 
 export const metadata: Metadata = {
   title: 'RentNest - Modern Rental Marketplace',
@@ -48,6 +49,7 @@ export default function RootLayout({
       <body className="antialiased">
         <Navbar />
         {children}
+        <Toaster position='top-right' richColors/>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
