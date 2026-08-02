@@ -29,7 +29,7 @@ const LoginPage = () => {
       </div>
         {/**Background Image End */}
         {/**Login Form Start */}
-      <div className="z-10 rounded-50 w-full max-w-md space-y-6 rounded-lg p-8 shadow-lg bg-slate-950/15 backdrop-blur-md  dark:bg-white/10">
+      <div className="border border-white/25 border-t-white/50 z-10 rounded-50 w-full max-w-md space-y-6 rounded-lg p-8 shadow-lg bg-slate-950/15 backdrop-blur-md  dark:bg-white/10">
         <div className="space-y-2 text-center">
           <h1 className="text-3xl font-bold text-slate-200 drop-shadow-md">Welcome Back</h1>
           <p className="text-slate-300">
