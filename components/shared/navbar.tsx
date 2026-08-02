@@ -14,21 +14,37 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
-type UserRole = "tenant" | "landlord" | "admin" | null
-
-interface NavbarProps {
-  userRole?: UserRole
-  userName?: string
-  isAuthenticated?: boolean
-  onLogout?: () => void
+type IUser = {
+  success: boolean
+  statusCode: number
+  message: string
+  data: {
+    id: string
+    name: string
+    email: string
+    age: number
+    contactNo: string
+    profilePhoto: string
+    role: string
+    status: string
+    createdAt: string
+    updatedAt: string
+    properties?: []
+    landLordRequests?: []
+    tenantRequests?: []
+    reviews?: []
+  }
 }
 
-export function Navbar({
-  userRole = null,
-  userName,
-  isAuthenticated = false,
-  onLogout,
-}: NavbarProps) {
+interface NavbarProps {
+  user: IUser
+}
+
+const handleLogout = () => {}
+
+export function Navbar({ user }: NavbarProps) {
+  const isAuthenticated = user.success && user.data
+  const userRole = user.data.role
   const [isMenuOpen, setIsMenuOpen] = useState(false)
 
   const toggleMenu = () => setIsMenuOpen(!isMenuOpen)
@@ -40,7 +56,7 @@ export function Navbar({
       return commonLinks
     }
 
-    if (userRole === "tenant") {
+    if (userRole === "TENANT") {
       return [
         ...commonLinks,
         { href: "/browse", label: "Browse Properties", icon: Home },
@@ -49,7 +65,7 @@ export function Navbar({
       ]
     }
 
-    if (userRole === "landlord") {
+    if (userRole === "LANDLORD") {
       return [
         ...commonLinks,
         { href: "/properties", label: "My Properties", icon: Home },
@@ -59,7 +75,7 @@ export function Navbar({
       ]
     }
 
-    if (userRole === "admin") {
+    if (userRole === "ADMIN") {
       return [
         ...commonLinks,
         { href: "/moderation", label: "Moderation", icon: BarChart3 },
@@ -75,12 +91,11 @@ export function Navbar({
   const navLinks = getNavLinks()
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-white/20 border-t-white/30 bg-slate-950/20 dark:bg-black/30 backdrop-blur-xl shadow-lg transition-all">
+    <nav className="sticky top-0 z-50 border-b border-white/20 border-t-white/30 bg-slate-950/20 shadow-lg backdrop-blur-xl transition-all dark:bg-black/30">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
-          
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2.5 font-bold group">
+          <Link href="/" className="group flex items-center gap-2.5 font-bold">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/30 bg-primary/80 text-white shadow-inner backdrop-blur-md transition-transform group-hover:scale-105">
               <Home className="h-5 w-5 text-white drop-shadow-xs" />
             </div>
@@ -113,21 +128,21 @@ export function Navbar({
                 <div className="hidden items-center gap-3 sm:flex">
                   <div className="flex flex-col text-right text-sm">
                     <span className="font-semibold text-white drop-shadow-xs">
-                      {userName || "User"}
+                      {user.data.name || "User"}
                     </span>
-                    <span className="text-xs text-slate-200 capitalize font-medium drop-shadow-xs">
+                    <span className="text-xs font-medium text-slate-200 capitalize drop-shadow-xs">
                       {userRole || "Guest"}
                     </span>
                   </div>
-                  <div className="h-9 w-9 rounded-full border border-white/30 bg-white/20 p-0.5 shadow-inner backdrop-blur-md flex items-center justify-center text-white font-bold text-xs">
-                    {(userName || "U").charAt(0).toUpperCase()}
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full border border-white/30 bg-white/20 p-0.5 text-xs font-bold text-white shadow-inner backdrop-blur-md">
+                    {(user.data.name || "U").charAt(0).toUpperCase()}
                   </div>
                 </div>
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={onLogout}
-                  className="hidden gap-2 sm:flex border border-white/20 bg-white/10 text-white hover:bg-white/20 backdrop-blur-md"
+                  onClick={handleLogout}
+                  className="hidden gap-2 border border-white/20 bg-white/10 text-white backdrop-blur-md hover:bg-white/20 sm:flex"
                 >
                   <LogOut className="h-4 w-4" />
                   <span>Logout</span>
@@ -139,7 +154,7 @@ export function Navbar({
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="text-white hover:bg-white/15 hover:text-white font-medium"
+                    className="font-medium text-white hover:bg-white/15 hover:text-white"
                   >
                     Sign In
                   </Button>
@@ -147,7 +162,7 @@ export function Navbar({
                 <Link href="/signup">
                   <Button
                     size="sm"
-                    className="font-semibold bg-white text-slate-950 hover:bg-slate-100 shadow-md border border-white"
+                    className="border border-white bg-white font-semibold text-slate-950 shadow-md hover:bg-slate-100"
                   >
                     Sign Up
                   </Button>
@@ -158,7 +173,7 @@ export function Navbar({
             {/* Mobile Menu Button */}
             <button
               onClick={toggleMenu}
-              className="inline-flex items-center justify-center rounded-lg p-2 text-white border border-white/20 bg-white/10 transition-colors hover:bg-white/20 md:hidden backdrop-blur-md"
+              className="inline-flex items-center justify-center rounded-lg border border-white/20 bg-white/10 p-2 text-white backdrop-blur-md transition-colors hover:bg-white/20 md:hidden"
               aria-label="Toggle menu"
               aria-expanded={isMenuOpen}
             >
@@ -173,7 +188,7 @@ export function Navbar({
 
         {/* Mobile Navigation Dropdown */}
         {isMenuOpen && (
-          <div className="border-t border-white/25 border-t-white-40 bg-slate-950/30 dark:bg-white/10 backdrop-blur-2xl rounded-2xl p-3 md:hidden shadow-2xl space-y-1 mt-2">
+          <div className="border-t-white-40 mt-2 space-y-1 rounded-2xl border-t border-white/25 bg-slate-950/30 p-3 shadow-2xl backdrop-blur-2xl md:hidden dark:bg-white/10">
             {navLinks.map((link) => {
               const Icon = link.icon
               return (
@@ -193,12 +208,12 @@ export function Navbar({
               <>
                 <hr className="my-2 border-white/15" />
                 <div className="flex items-center gap-3 px-3 py-2">
-                  <div className="h-8 w-8 rounded-full border border-white/30 bg-white/20 flex items-center justify-center text-white text-xs font-bold">
-                    {(userName || "U").charAt(0).toUpperCase()}
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full border border-white/30 bg-white/20 text-xs font-bold text-white">
+                    {(user.data.name || "U").charAt(0).toUpperCase()}
                   </div>
                   <div className="flex flex-col">
                     <span className="text-sm font-semibold text-white">
-                      {userName || "User"}
+                      {user.data.name || "User"}
                     </span>
                     <span className="text-xs text-slate-300 capitalize">
                       {userRole || "Guest"}
@@ -209,10 +224,10 @@ export function Navbar({
                   variant="ghost"
                   size="sm"
                   onClick={() => {
-                    onLogout?.()
+                    handleLogout?.()
                     setIsMenuOpen(false)
                   }}
-                  className="w-full justify-start gap-2 text-white hover:bg-white/15 mt-1"
+                  className="mt-1 w-full justify-start gap-2 text-white hover:bg-white/15"
                 >
                   <LogOut className="h-4 w-4" />
                   <span>Logout</span>
@@ -226,13 +241,16 @@ export function Navbar({
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="w-full justify-center text-white hover:bg-white/15 border border-white/20"
+                      className="w-full justify-center border border-white/20 text-white hover:bg-white/15"
                     >
                       Sign In
                     </Button>
                   </Link>
                   <Link href="/signup" onClick={() => setIsMenuOpen(false)}>
-                    <Button size="sm" className="w-full justify-center bg-white text-slate-950 hover:bg-slate-100 font-semibold">
+                    <Button
+                      size="sm"
+                      className="w-full justify-center bg-white font-semibold text-slate-950 hover:bg-slate-100"
+                    >
                       Sign Up
                     </Button>
                   </Link>

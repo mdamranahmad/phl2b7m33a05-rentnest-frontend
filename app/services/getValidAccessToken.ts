@@ -2,7 +2,7 @@ import { cookies } from "next/headers"
 import { jwtUtils } from "./jwt"
 import { getNewAccessToken } from "./newAccessToken"
 
-const getValidAccessToken = async () => {
+export const getValidAccessToken = async () => {
   const cookieStore = await cookies()
 
   let accessToken = cookieStore.get("accessToken")?.value

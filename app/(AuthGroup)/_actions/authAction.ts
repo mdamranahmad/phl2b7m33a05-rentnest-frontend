@@ -38,7 +38,7 @@ export const loginAction = async (
       sameSite: "lax",
     })
 
-    redirect("/dashboard")
+    redirect("/") // redirect to homepage agter successful login
   }
 
   return result
