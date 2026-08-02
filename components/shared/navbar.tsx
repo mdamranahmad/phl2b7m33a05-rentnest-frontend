@@ -13,6 +13,7 @@ import {
   User,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { logOut } from "@/app/services/logout"
 
 type IUser = {
   success: boolean
@@ -40,15 +41,14 @@ interface NavbarProps {
   user: IUser
 }
 
-const handleLogout = () => {}
+const handleLogout = () => logOut()
 
 export function Navbar({ user }: NavbarProps) {
-  const isAuthenticated = user.success && user.data
-  const userRole = user.data.role
+  const isAuthenticated = Boolean(user.success && user.data)
+  const userRole = user?.data?.role
   const [isMenuOpen, setIsMenuOpen] = useState(false)
 
   const toggleMenu = () => setIsMenuOpen(!isMenuOpen)
-
   const getNavLinks = () => {
     const commonLinks = [{ href: "/", label: "Home", icon: Home }]
 
@@ -237,7 +237,7 @@ export function Navbar({ user }: NavbarProps) {
               <>
                 <hr className="my-2 border-white/15" />
                 <div className="flex flex-col gap-2 pt-1">
-                  <Link href="/login" onClick={() => setIsMenuOpen(false)}>
+                  <Link href="/auth/login" onClick={() => setIsMenuOpen(false)}>
                     <Button
                       variant="ghost"
                       size="sm"

@@ -30,8 +30,10 @@ export const getMe = async () => {
 
   const res = await fetch(`${process.env.BACKEND_URL}/api/auth/me`, {
     headers: {
-      Authorization: accessToken
-    }
+      Authorization: accessToken,
+    },
+    cache: "force-cache",
+    next: { revalidate: 60 * 60 * 24, tags: ["my-profile"] },
   })
 
   const result = await res.json()
