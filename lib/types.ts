@@ -50,3 +50,26 @@ export type LoginState = {
     refreshToken: string
   }
 }
+
+export type tokenPayload = {
+  id: string
+  name: string
+  email: string
+  role: string
+}
+
+export type RegistrationState = {
+  success: boolean
+  statusCode: number
+  message: string
+  data: {
+    id: string
+    name: string
+    email: string
+    age: number
+    contactNo: string
+    profilePhoto: string
+    role: string
+    status?: string
+  }
+}

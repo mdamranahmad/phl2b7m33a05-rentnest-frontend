@@ -1,4 +1,14 @@
-import jwt from "jsonwebtoken"
+import jwt, { JwtPayload, SignOptions } from "jsonwebtoken"
+
+const createToken = (
+  payload: JwtPayload,
+  secret: string,
+  expiresIn: SignOptions
+) => {
+  const newToken = jwt.sign(payload, secret, { expiresIn } as SignOptions)
+
+  return newToken
+}
 
 const tokenVerification = (token: string, secretKey: string) => {
   try {
@@ -18,4 +28,5 @@ const tokenVerification = (token: string, secretKey: string) => {
 
 export const jwtUtils = {
   tokenVerification,
+  createToken,
 }

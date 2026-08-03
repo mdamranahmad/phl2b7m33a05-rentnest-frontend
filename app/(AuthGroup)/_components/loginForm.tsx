@@ -3,10 +3,9 @@
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { loginAction } from "../_actions/authAction"
+import { loginAction } from "../_actions/loginAction"
 import { useActionState, useEffect } from "react"
 import { toast } from "sonner"
-import { useRouter } from "next/navigation"
 
 const LoginForm = () => {
   const [state, action, pending] = useActionState(loginAction, false)
