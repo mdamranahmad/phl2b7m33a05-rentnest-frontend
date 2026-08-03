@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button"
 import Image from "next/image"
 import HeroImage from "@/public/HeroImage.jpg"
 import { motion } from "framer-motion"
-import { getMe } from "./services/getMe"
 export default function Home() {
   return (
     <div className="relative min-h-screen selection:bg-primary selection:text-primary-foreground">

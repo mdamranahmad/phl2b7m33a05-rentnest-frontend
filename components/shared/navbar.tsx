@@ -52,28 +52,31 @@ export function Navbar({ user }: NavbarProps) {
 
     if (!isAuthenticated) return commonLinks
 
+    const profileLink = [{ href: "/auth/me", label: "Profile", icon: User }]
+
     if (userRole === "TENANT") {
       return [
         ...commonLinks,
+        ...profileLink,
         { href: "/browse", label: "Browse Properties", icon: Search },
         { href: "/requests", label: "My Requests", icon: ClipboardList },
-        { href: "/profile", label: "Profile", icon: User },
       ]
     }
 
     if (userRole === "LANDLORD") {
       return [
         ...commonLinks,
+        ...profileLink,
         { href: "/properties", label: "My Properties", icon: Home },
         { href: "/requests", label: "Rental Requests", icon: Bell },
         { href: "/dashboard", label: "Dashboard", icon: BarChart3 },
-        { href: "/profile", label: "Profile", icon: User },
       ]
     }
 
     if (userRole === "ADMIN") {
       return [
         ...commonLinks,
+        ...profileLink,
         { href: "/moderation", label: "Moderation", icon: ShieldAlert },
         { href: "/users", label: "Users", icon: Users },
         { href: "/reports", label: "Reports", icon: Bell },
@@ -108,7 +111,7 @@ export function Navbar({ user }: NavbarProps) {
 
               return (
                 <Link
-                  key={link.href}
+                  key={userRole + link.href}
                   href={link.href}
                   className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-all ${
                     isActive
