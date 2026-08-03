@@ -20,6 +20,23 @@ export type IUser = {
   }
 }
 
+export type IUserData = {
+  id: string
+  name: string
+  email: string
+  age: number
+  contactNo: string
+  profilePhoto: string
+  role: string
+  status: string
+  createdAt: string
+  updatedAt: string
+  properties?: []
+  landLordRequests?: []
+  tenantRequests?: []
+  reviews?: []
+}
+
 export type NavBarProps = {
   user: IUser
 }

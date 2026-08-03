@@ -18,6 +18,7 @@ import {
   ClipboardList,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { logOut } from "@/app/services/logout"
 import { IUser } from "@/lib/types"
 import { toast } from "sonner"
@@ -33,7 +34,18 @@ export function Navbar({ user }: NavbarProps) {
 
   // Derive auth & role status directly from props
   const isAuthenticated = Boolean(user?.data)
-  const userRole = user?.data?.role
+  const userData = user?.data
+  const userRole = userData?.role
+
+  // Extract Initials for Avatar Fallback
+  const initials = userData?.name
+    ? userData.name
+        .split(" ")
+        .map((n) => n[0])
+        .join("")
+        .substring(0, 2)
+        .toUpperCase()
+    : "U"
 
   // Close mobile drawer on route navigation
   useEffect(() => {
@@ -42,7 +54,6 @@ export function Navbar({ user }: NavbarProps) {
 
   const handleLogout = async () => {
     await logOut()
-
     toast.success("User Logged Out Successfully!")
     router.push("/auth/login")
   }
@@ -90,16 +101,17 @@ export function Navbar({ user }: NavbarProps) {
   const navLinks = getNavLinks()
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-white/20 bg-slate-950/40 shadow-lg backdrop-blur-xl transition-all">
+    <nav className="sticky top-0 z-50 border-b border-white/15 bg-slate-950/40 shadow-xl backdrop-blur-xl backdrop-saturate-150 transition-all">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
+          
           {/* Brand Logo */}
           <Link href="/" className="group flex items-center gap-2.5 font-bold">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/30 bg-primary/80 text-white shadow-inner backdrop-blur-md transition-transform group-hover:scale-105">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/30 bg-emerald-500/80 text-white shadow-inner backdrop-blur-md transition-transform group-hover:scale-105">
               <Home className="h-5 w-5 text-white" />
             </div>
             <span className="hidden text-xl font-extrabold tracking-tight text-white sm:inline">
-              RentNest
+              Rent<span className="text-emerald-400">Nest</span>
             </span>
           </Link>
 
@@ -119,7 +131,7 @@ export function Navbar({ user }: NavbarProps) {
                       : "text-slate-200 hover:bg-white/15 hover:text-white"
                   }`}
                 >
-                  <Icon className="h-4 w-4 text-white" />
+                  <Icon className={`h-4 w-4 ${isActive ? "text-emerald-400" : "text-white"}`} />
                   <span>{link.label}</span>
                 </Link>
               )
@@ -130,24 +142,30 @@ export function Navbar({ user }: NavbarProps) {
           <div className="flex items-center gap-3">
             {isAuthenticated ? (
               <>
-                <div className="hidden items-center gap-3 sm:flex">
+                <Link href="/auth/me" className="hidden items-center gap-3 transition-opacity hover:opacity-90 sm:flex">
                   <div className="flex flex-col text-right text-sm">
                     <span className="font-semibold text-white">
-                      {user?.data?.name || "User"}
+                      {userData?.name || "User"}
                     </span>
-                    <span className="text-xs font-medium text-slate-300 capitalize">
+                    <span className="text-xs font-medium text-emerald-400 capitalize">
                       {userRole?.toLowerCase() || "Guest"}
                     </span>
                   </div>
-                  <div className="flex h-9 w-9 items-center justify-center rounded-full border border-white/30 bg-white/20 text-xs font-bold text-white shadow-inner backdrop-blur-md">
-                    {(user?.data?.name || "U").charAt(0).toUpperCase()}
-                  </div>
-                </div>
+
+                  {/* Shadcn Avatar with Profile Picture support */}
+                  <Avatar className="h-9 w-9 border border-emerald-500/40 shadow-inner">
+                    <AvatarImage src={userData?.profilePhoto || undefined} alt={userData?.name || "User"} />
+                    <AvatarFallback className="bg-slate-800 text-xs font-bold text-emerald-400">
+                      {initials}
+                    </AvatarFallback>
+                  </Avatar>
+                </Link>
+
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={handleLogout}
-                  className="hidden gap-2 border border-white/20 bg-white/10 text-white hover:bg-white/20 sm:flex"
+                  className="hidden gap-2 border border-white/20 bg-white/10 text-white hover:bg-white/20 hover:text-red-300 sm:flex"
                 >
                   <LogOut className="h-4 w-4" />
                   <span>Logout</span>
@@ -167,7 +185,7 @@ export function Navbar({ user }: NavbarProps) {
                 <Link href="/auth/register">
                   <Button
                     size="sm"
-                    className="bg-white font-semibold text-slate-950 hover:bg-slate-100"
+                    className="bg-emerald-500 font-semibold text-slate-950 hover:bg-emerald-400"
                   >
                     Sign Up
                   </Button>
@@ -181,11 +199,7 @@ export function Navbar({ user }: NavbarProps) {
               className="inline-flex items-center justify-center rounded-lg border border-white/20 bg-white/10 p-2 text-white hover:bg-white/20 md:hidden"
               aria-label="Toggle Navigation Menu"
             >
-              {isMenuOpen ? (
-                <X className="h-6 w-6" />
-              ) : (
-                <Menu className="h-6 w-6" />
-              )}
+              {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </button>
           </div>
         </div>
@@ -207,7 +221,7 @@ export function Navbar({ user }: NavbarProps) {
                       : "text-slate-200 hover:bg-white/15"
                   }`}
                 >
-                  <Icon className="h-4 w-4 text-white" />
+                  <Icon className={`h-4 w-4 ${isActive ? "text-emerald-400" : "text-white"}`} />
                   <span>{link.label}</span>
                 </Link>
               )
@@ -220,7 +234,7 @@ export function Navbar({ user }: NavbarProps) {
                 variant="ghost"
                 size="sm"
                 onClick={handleLogout}
-                className="w-full justify-start gap-2 text-white hover:bg-white/15"
+                className="w-full justify-start gap-2 text-white hover:bg-white/15 hover:text-red-300"
               >
                 <LogOut className="h-4 w-4" />
                 <span>Logout</span>
@@ -239,7 +253,7 @@ export function Navbar({ user }: NavbarProps) {
                 <Link href="/auth/register">
                   <Button
                     size="sm"
-                    className="w-full justify-center bg-white font-semibold text-slate-950 hover:bg-slate-100"
+                    className="w-full justify-center bg-emerald-500 font-semibold text-slate-950 hover:bg-emerald-400"
                   >
                     Sign Up
                   </Button>

@@ -48,11 +48,9 @@ export default async function RootLayout({
 }>) {
   const user = await getMe()
 
-  console.log("user: ", user)
-
   return (
     <html lang="en" className="bg-background">
-      <body className="antialiased">
+      <body className="min-h-screen bg-slate-950/40 font-sans antialiased shadow-xl backdrop-blur-xl backdrop-saturate-150 transition-all">
         <Navbar user={user} />
         {children}
         <Toaster position="top-right" richColors />
