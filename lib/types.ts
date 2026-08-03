@@ -3,15 +3,20 @@ export type IUser = {
   statusCode: number
   message: string
   data: {
-    profile: {
-      id: string
-      name: string
-      email: string
-      activeStatus: string
-      role: string
-      createdAt: string
-      updatetAt: string
-    }
+    id: string
+    name: string
+    email: string
+    age: number
+    contactNo: string
+    profilePhoto: string
+    role: string
+    status: string
+    createdAt: string
+    updatedAt: string
+    properties?: []
+    landLordRequests?: []
+    tenantRequests?: []
+    reviews?: []
   }
 }
 

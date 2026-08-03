@@ -1,9 +1,9 @@
 import { cookies } from "next/headers"
 
 export const getNewAccessToken = async () => {
-  const cookieStore = cookies()
+  const cookieStore = await cookies()
 
-  const refreshToken = (await cookieStore).get("refreshToken")?.value
+  const refreshToken = cookieStore.get("refreshToken")?.value
 
   if (!refreshToken) {
     return {
@@ -13,7 +13,7 @@ export const getNewAccessToken = async () => {
   }
 
   const res = await fetch(
-    `${process.env.BACKEND_API_URL}/api/auth/refresh_login`,
+    `${process.env.BACKEND_URL}/api/auth/refresh-login`,
     {
       method: "POST",
       headers: {

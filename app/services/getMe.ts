@@ -8,37 +8,28 @@ import { getValidAccessToken } from "@/app/services/getValidAccessToken"
 import { cookies } from "next/headers"
 
 export const getMe = async () => {
-  // const isLoggedIn = await getValidAccessToken()     // commented for test purpose
-
-  const cookieStore = await cookies() // will be commented
-  const accessToken = cookieStore.get("accessToken")?.value // will be commented
+  const cookieStore = await cookies()
+  const accessToken = cookieStore.get("accessToken")?.value
 
   if (!accessToken) {
-    // will be commented
     return {
       success: false,
-      message: "User not logged in",
+      message: "User Not Logged In.",
     }
   }
-
-  // if (!isLoggedIn.success && !isLoggedIn.data) {   // commented for test purpose
-  //   return {
-  //     success: false,
-  //     message: isLoggedIn.message,
-  //   }
-  // }
 
   const res = await fetch(`${process.env.BACKEND_URL}/api/auth/me`, {
     headers: {
       Authorization: accessToken,
     },
     cache: "force-cache",
-    next: { revalidate: 60 * 60 * 24, tags: ["my-profile"] },
+    next: {
+      revalidate: 60 * 60 * 24,
+      tags: ["my-profile"],
+    },
   })
 
   const result = await res.json()
-
-  console.log("result: ", result)
 
   return result
 }
