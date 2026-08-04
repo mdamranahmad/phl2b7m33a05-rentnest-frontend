@@ -73,3 +73,10 @@ export type RegistrationState = {
     status?: string
   }
 }
+
+export type RegistrationActionState = {
+  success?: boolean
+  statusCode?: number
+  message?: string
+  data?: any
+}

@@ -13,10 +13,14 @@ export const registrationAction = async (
   const name = formData.get("name")
   const email = formData.get("email")
   const password = formData.get("password")
-  const age = formData.get("age")
+  const age = Number(formData.get("age"))
   const role = formData.get("role")
+  const contactNo = formData.get("contactNo") ? formData.get("contactNo") : null
+  const profilePhoto = formData.get("profilePhoto")
+    ? formData.get("profilePhoto")
+    : null
 
-  const payload = { name, email, password, age, role }
+  const payload = { name, email, password, age, role, contactNo, profilePhoto }
 
   const res = await fetch(`${process.env.BACKEND_URL}/api/auth/register`, {
     method: "POST",
@@ -28,30 +32,28 @@ export const registrationAction = async (
 
   const result = await res.json()
 
-  if (result.success) {
-    const cookieStore = await cookies()
+  // if (result?.success) {
+  //   const cookieStore = await cookies()
 
-    const tokenPayload = {
-      id: result.data.id,
-      name: result.data.name,
-      email: result.data.email,
-      role: result.data.id,
-    }
+  //   const tokenPayload = {
+  //     id: result.data.id,
+  //     name: result.data.name,
+  //     email: result.data.email,
+  //     role: result.data.role,
+  //   }
 
-    const accessToken = jwtUtils.createToken(
-      tokenPayload,
-      process.env.JWT_SECRET_KEY as string,
-      process.env.JWT_SECRET_KEY_EXPIRES_IN as SignOptions
-    )
+  //   const accessToken = jwtUtils.createToken(
+  //     tokenPayload,
+  //     process.env.JWT_SECRET_KEY as string,
+  //     process.env.JWT_SECRET_KEY_EXPIRES_IN as SignOptions
+  //   )
 
-    cookieStore.set("accessToken", result.data.accessToken, {
-      httpOnly: true,
-      maxAge: 60 * 60 * 24,
-      sameSite: "lax",
-    })
-
-    redirect("/") // redirect to homepage agter successful registration
-  }
+  //   cookieStore.set("accessToken", accessToken, {
+  //     httpOnly: true,
+  //     maxAge: 60 * 60 * 24,
+  //     sameSite: "lax",
+  //   })
+  // }
 
   return result
 }
