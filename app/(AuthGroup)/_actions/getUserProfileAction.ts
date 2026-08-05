@@ -17,9 +17,16 @@ export const getUserProfileAction = async () => {
     headers: {
       Cookie: `accessToken=${accessToken}`,
     },
-    cache: "no-cache",
+    // cache: "no-cache",
+    // next: {
+    //   revalidate: 0,
+    //   tags: ["my-profile"],
+    // },
+
+    // Will have to have a look on this process
+    cache: "force-cache",
     next: {
-      revalidate: 0,
+      revalidate: 60 * 60 * 24,
       tags: ["my-profile"],
     },
   })

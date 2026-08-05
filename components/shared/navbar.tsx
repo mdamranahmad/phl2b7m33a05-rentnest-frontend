@@ -69,6 +69,7 @@ export function Navbar({ user }: NavbarProps) {
       return [
         ...commonLinks,
         ...profileLink,
+        { href: "/dashboard", label: "Dashboard", icon: BarChart3 },
         { href: "/browse", label: "Browse Properties", icon: Search },
         { href: "/requests", label: "My Requests", icon: ClipboardList },
       ]
@@ -78,9 +79,13 @@ export function Navbar({ user }: NavbarProps) {
       return [
         ...commonLinks,
         ...profileLink,
+        {
+          href: "/landlord/landlord-dashboard",
+          label: "Dashboard",
+          icon: BarChart3,
+        },
         { href: "/properties", label: "My Properties", icon: Home },
         { href: "/requests", label: "Rental Requests", icon: Bell },
-        { href: "/dashboard", label: "Dashboard", icon: BarChart3 },
       ]
     }
 
@@ -88,6 +93,7 @@ export function Navbar({ user }: NavbarProps) {
       return [
         ...commonLinks,
         ...profileLink,
+        { href: "/admin/admin-dashboard", label: "Dashboard", icon: BarChart3 },
         { href: "/moderation", label: "Moderation", icon: ShieldAlert },
         { href: "/users", label: "Users", icon: Users },
         { href: "/reports", label: "Reports", icon: Bell },
@@ -104,7 +110,6 @@ export function Navbar({ user }: NavbarProps) {
     <nav className="sticky top-0 z-50 border-b border-white/15 bg-slate-950/40 shadow-xl backdrop-blur-xl backdrop-saturate-150 transition-all">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
-          
           {/* Brand Logo */}
           <Link href="/" className="group flex items-center gap-2.5 font-bold">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/30 bg-emerald-500/80 text-white shadow-inner backdrop-blur-md transition-transform group-hover:scale-105">
@@ -131,7 +136,9 @@ export function Navbar({ user }: NavbarProps) {
                       : "text-slate-200 hover:bg-white/15 hover:text-white"
                   }`}
                 >
-                  <Icon className={`h-4 w-4 ${isActive ? "text-emerald-400" : "text-white"}`} />
+                  <Icon
+                    className={`h-4 w-4 ${isActive ? "text-emerald-400" : "text-white"}`}
+                  />
                   <span>{link.label}</span>
                 </Link>
               )
@@ -142,7 +149,10 @@ export function Navbar({ user }: NavbarProps) {
           <div className="flex items-center gap-3">
             {isAuthenticated ? (
               <>
-                <Link href="/auth/me" className="hidden items-center gap-3 transition-opacity hover:opacity-90 sm:flex">
+                <Link
+                  href="/auth/me"
+                  className="hidden items-center gap-3 transition-opacity hover:opacity-90 sm:flex"
+                >
                   <div className="flex flex-col text-right text-sm">
                     <span className="font-semibold text-white">
                       {userData?.name || "User"}
@@ -154,7 +164,10 @@ export function Navbar({ user }: NavbarProps) {
 
                   {/* Shadcn Avatar with Profile Picture support */}
                   <Avatar className="h-9 w-9 border border-emerald-500/40 shadow-inner">
-                    <AvatarImage src={userData?.profilePhoto || undefined} alt={userData?.name || "User"} />
+                    <AvatarImage
+                      src={userData?.profilePhoto || undefined}
+                      alt={userData?.name || "User"}
+                    />
                     <AvatarFallback className="bg-slate-800 text-xs font-bold text-emerald-400">
                       {initials}
                     </AvatarFallback>
@@ -199,7 +212,11 @@ export function Navbar({ user }: NavbarProps) {
               className="inline-flex items-center justify-center rounded-lg border border-white/20 bg-white/10 p-2 text-white hover:bg-white/20 md:hidden"
               aria-label="Toggle Navigation Menu"
             >
-              {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+              {isMenuOpen ? (
+                <X className="h-6 w-6" />
+              ) : (
+                <Menu className="h-6 w-6" />
+              )}
             </button>
           </div>
         </div>
@@ -221,7 +238,9 @@ export function Navbar({ user }: NavbarProps) {
                       : "text-slate-200 hover:bg-white/15"
                   }`}
                 >
-                  <Icon className={`h-4 w-4 ${isActive ? "text-emerald-400" : "text-white"}`} />
+                  <Icon
+                    className={`h-4 w-4 ${isActive ? "text-emerald-400" : "text-white"}`}
+                  />
                   <span>{link.label}</span>
                 </Link>
               )
