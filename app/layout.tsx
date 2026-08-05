@@ -3,7 +3,9 @@ import type { Metadata, Viewport } from "next"
 import "./globals.css"
 import { Navbar } from "@/components/shared/navbar"
 import { Toaster } from "@/components/ui/sonner"
-import { getMe } from "./services/getMe"
+import { getCachedUserProfile } from "@/lib/auth"
+import { redirect } from "next/navigation"
+import { UserProvider } from "@/components/provider/UserProvider"
 
 export const metadata: Metadata = {
   title: "RentNest - Modern Rental Marketplace",
@@ -46,15 +48,23 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
-  const user = await getMe()
+  const userProfile = await getCachedUserProfile()
+
+  const user = userProfile?.success ? userProfile.data : null
 
   return (
     <html lang="en" className="bg-background">
       <body className="min-h-screen bg-slate-950/40 font-sans antialiased shadow-xl backdrop-blur-xl backdrop-saturate-150 transition-all">
-        <Navbar user={user} />
-        {children}
-        <Toaster position="top-right" richColors />
-        {process.env.NODE_ENV === "production" && <Analytics />}
+        {user ? (
+          <UserProvider user={userProfile.data}>
+            <Navbar />
+            <main>{children}</main>
+            <Toaster position="top-right" richColors />
+            {process.env.NODE_ENV === "production" && <Analytics />}
+          </UserProvider>
+        ) : (
+          <main>{children}</main>
+        )}
       </body>
     </html>
   )

@@ -22,19 +22,21 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { logOut } from "@/app/services/logout"
 import { IUser } from "@/lib/types"
 import { toast } from "sonner"
+import { useUser } from "../provider/UserProvider"
 
 interface NavbarProps {
   user: IUser
 }
 
-export function Navbar({ user }: NavbarProps) {
+export function Navbar() {
+  const user = useUser()
   const pathname = usePathname()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const router = useRouter()
 
   // Derive auth & role status directly from props
-  const isAuthenticated = Boolean(user?.data)
-  const userData = user?.data
+  const isAuthenticated = Boolean(user)
+  const userData = user
   const userRole = userData?.role
 
   // Extract Initials for Avatar Fallback

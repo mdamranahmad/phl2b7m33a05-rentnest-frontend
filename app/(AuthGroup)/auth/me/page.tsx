@@ -1,10 +1,10 @@
 import { redirect } from "next/navigation"
 import { IUserData } from "@/lib/types"
 import { ProfileData } from "../../_components/profileData"
-import { getUserProfileAction } from "../../_actions/getUserProfileAction"
+import { getCachedUserProfile } from "@/lib/auth"
 
 const ProfilePage = async () => {
-  const userProfile = await getUserProfileAction()
+  const userProfile = await getCachedUserProfile()
 
   if (!userProfile?.success || !userProfile?.data) {
     redirect("/auth/login")

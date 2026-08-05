@@ -97,21 +97,21 @@ export type RentRequestStatus =
   | "EXPIRED"
   | "TERMINATED"
 
-export interface IProperty {
-  id: string
-  title: string
-  description: string
-  location: string
-  price: number
-  amenities: string[]
-  thumbnail: string | null
-  images: string[]
-  isAvailable: AvailabilityStatus
-  createdAt: string
-  updatedAt: string
-  categoryId: string
-  landLordId: string
-}
+// export interface IProperty {
+//   id: string
+//   title: string
+//   description: string
+//   location: string
+//   price: number
+//   amenities: string[]
+//   thumbnail: string | null
+//   images: string[]
+//   isAvailable: AvailabilityStatus
+//   createdAt: string
+//   updatedAt: string
+//   categoryId: string
+//   landLordId: string
+// }
 
 export interface IRentalRequest {
   id: string
@@ -148,4 +148,50 @@ export interface IUserProfile {
   landLordRequests: IRentalRequest[]
   tenantRequests: IRentalRequest[]
   reviews: IReview[]
+}
+
+type TPropertyCategoryType = {
+  categoryType: string
+}
+
+type TLandlord = {
+  name: string
+}
+
+export interface IProperty {
+  id: string
+  title: string
+  description: string
+  location: string
+  price: number
+  amenities: string[]
+  thumbnail: string | null
+  images: string[]
+  isAvailable: AvailabilityStatus
+  createdAt: string
+  updatedAt: string
+  categoryId: string
+  landLordId: string
+  category: TPropertyCategoryType
+  landLord: TLandlord
+  _count: {
+    rentalRequests: number
+    reviews: number
+  }
+  rentalRequests: string[]
+  reviews: string[]
+}
+
+export interface IMetadata {
+  page: number
+  limit: number
+  total: number
+  totalPage: number
+}
+
+export interface IPorpertyData {
+  success: boolean
+  statusCode: number
+  message: string
+  data: { metadata: IMetadata, properties: IProperty[] }
 }

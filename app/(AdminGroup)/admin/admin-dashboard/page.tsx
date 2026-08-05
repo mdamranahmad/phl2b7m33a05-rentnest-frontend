@@ -13,8 +13,8 @@ export default async function AdminDashboardPage() {
   return (
     <div className="relative">
       {/* Role Switcher Demo Bar */}
-      <div className="flex items-center justify-center gap-3 border-b border-white/10 bg-slate-900 px-4 py-2 text-xs text-slate-400">
-        {/* <span>Preview Mode Role:</span>
+      {/* <div className="flex items-center justify-center gap-3 border-b border-white/10 bg-slate-900 px-4 py-2 text-xs text-slate-400">
+        <span>Preview Mode Role:</span>
         {(["ADMIN", "LANDLORD", "TENANT"] as Role[]).map((r) => (
           <button
             key={r}
@@ -27,13 +27,14 @@ export default async function AdminDashboardPage() {
           >
             {r}
           </button>
-        ))} */}
-      </div>
+        ))}
+      </div> */}
 
-        {/* Dashboard View Component */}
-        <DashboardLayout user={userProfile?.data} activeTab="Overview">
+      {/* Dashboard View Component */}
+      {/* <DashboardLayout user={userProfile?.data} activeTab="Overview">
           {userProfile.data.role === "ADMIN" && <AdminView />}
-        </DashboardLayout>
-      </div>
+        </DashboardLayout> */}
+      <AdminView />
+    </div>
   )
 }
