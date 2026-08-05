@@ -3,8 +3,6 @@
  * ERROR IF DECLARED NOT AS USE SERVER
  * You're importing a module that depends on "next/headers" into a React Client Component module. This API is only available in Server Components but one of its parents is marked with "use client", so this module is also a Client Component.
  */
-
-import { getValidAccessToken } from "@/app/services/getValidAccessToken"
 import { cookies } from "next/headers"
 
 export const getMe = async () => {

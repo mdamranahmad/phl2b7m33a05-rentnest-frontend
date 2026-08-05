@@ -80,3 +80,72 @@ export type RegistrationActionState = {
   message?: string
   data?: any
 }
+
+// types/dashboard.ts
+
+export type Role = "TENANT" | "LANDLORD" | "ADMIN"
+export type UserStatus = "ACTIVE" | "BANNED"
+export type AvailabilityStatus =
+  "Available" | "PENDING" | "WAITING" | "RENTED" | "UNAVAILABLE"
+export type RentRequestStatus =
+  | "PENDING"
+  | "APPROVED"
+  | "PAYMENT_PENDING"
+  | "REJECTED"
+  | "CANCELLED"
+  | "RELEASED"
+  | "EXPIRED"
+  | "TERMINATED"
+
+export interface IProperty {
+  id: string
+  title: string
+  description: string
+  location: string
+  price: number
+  amenities: string[]
+  thumbnail: string | null
+  images: string[]
+  isAvailable: AvailabilityStatus
+  createdAt: string
+  updatedAt: string
+  categoryId: string
+  landLordId: string
+}
+
+export interface IRentalRequest {
+  id: string
+  rentRequestStatus: RentRequestStatus
+  propertyId: string
+  tenantId: string
+  landLordId: string
+  createdAt: string
+  updatedAt: string
+  property?: IProperty
+}
+
+export interface IReview {
+  id: string
+  rating: number
+  comment: string | null
+  propertyId: string
+  reviewerId: string
+  createdAt: string
+}
+
+export interface IUserProfile {
+  id: string
+  name: string
+  email: string
+  age: number | null
+  contactNo: string | null
+  profilePhoto: string | null
+  role: Role
+  status: UserStatus
+  createdAt: string
+  updatedAt: string
+  properties: IProperty[]
+  landLordRequests: IRentalRequest[]
+  tenantRequests: IRentalRequest[]
+  reviews: IReview[]
+}
