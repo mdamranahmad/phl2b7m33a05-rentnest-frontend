@@ -1,5 +1,5 @@
 "use client"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import {
   Building2,
   Search,
@@ -10,6 +10,7 @@ import {
 } from "lucide-react"
 import { IPorpertyData, IProperty } from "@/lib/types"
 import PropertyCardList from "@/components/shared/PropertyCardList"
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
 
 export default function AdminGetPropertiesPage({
   initialData,
@@ -22,6 +23,28 @@ export default function AdminGetPropertiesPage({
   const [searchTerm, setSearchTerm] = useState("")
   const [statusFilter, setStatusFilter] = useState<string>("ALL")
   const [categoryFilter, setCategoryFilter] = useState<string>("ALL")
+  const pathName = usePathname()
+  const searchParams = useSearchParams()
+  const router = useRouter()
+  const debouncedReference = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const handleSearchChange = (value: string) => {
+    if (debouncedReference.current) {
+      clearTimeout(debouncedReference.current)
+    }
+
+    debouncedReference.current = setTimeout(() => {
+      const params = new URLSearchParams()
+
+      if (value) {
+        params.set("searchTerm", value)
+      } else {
+        params.delete("searchTerm")
+      }
+
+      router.replace(`${pathName}?${params.toString()}`)
+    }, 500)
+  }
 
   // Filter properties logic
   const filteredProperties = properties.filter((item: IProperty) => {
@@ -82,8 +105,12 @@ export default function AdminGetPropertiesPage({
             <input
               type="text"
               placeholder="Search title, location, or landlord..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              defaultValue={
+                searchParams.get("searchTerm")
+                  ? searchParams.get("searchTerm")?.toString()
+                  : ""
+              }
+              onChange={(e) => handleSearchChange(e.target.value)}
               className="w-full rounded-xl border border-white/10 bg-slate-950/60 py-2.5 pr-4 pl-10 text-sm text-white placeholder-slate-500 transition-all focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 focus:outline-none"
             />
           </div>

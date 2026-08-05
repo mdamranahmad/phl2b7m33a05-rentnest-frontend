@@ -1,6 +1,6 @@
 import { AvailabilityStatus, IProperty } from "@/lib/types"
 import {
-    AlertCircle,
+  AlertCircle,
   Building2,
   CheckCircle2,
   Clock,
@@ -56,13 +56,15 @@ export const PropertyCard = ({ property }: { property: IProperty }) => {
       className="group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-slate-900/60 shadow-xl backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-emerald-500/30 hover:shadow-2xl hover:shadow-emerald-500/5"
     >
       {/* Thumbnail / Image Container */}
-      <div className="relative h-48 w-full overflow-hidden bg-slate-950">
+      {/* Thumbnail / Image Container */}
+      <div className="relative isolate h-48 w-full overflow-hidden rounded-t-2xl bg-slate-950">
         <img
           src={property.thumbnail || FALLBACK_IMAGE}
           alt={property.title}
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          className="h-full w-full transform-gpu object-cover transition-transform duration-500 will-change-transform group-hover:scale-105"
         />
-        <div className="absolute inset-0 bg-linear-to-t from-slate-950/90 via-slate-950/20 to-transparent" />
+        {/* Corrected gradient syntax + smooth edge rendering */}
+        <div className="pointer-events-none absolute inset-x-0 -top-1 -bottom-1 bg-linear-to-t from-slate-950/90 via-slate-950/20 to-transparent" />
 
         {/* Top Badges */}
         <div className="absolute top-3 left-3 flex items-center gap-2">
