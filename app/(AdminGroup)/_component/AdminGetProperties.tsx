@@ -8,14 +8,14 @@ import {
   ChevronRight,
   Sparkles,
 } from "lucide-react"
-import { IPorpertyData, IProperty } from "@/lib/types"
+import { IProperty, IPropertyData } from "@/lib/types"
 import PropertyCardList from "@/components/shared/PropertyCardList"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 
 export default function AdminGetPropertiesPage({
   initialData,
 }: {
-  initialData: IPorpertyData
+  initialData: IPropertyData
 }) {
   const { metadata, properties } = initialData?.data
 
@@ -164,6 +164,12 @@ export default function AdminGetPropertiesPage({
                   className="bg-slate-900 text-slate-200"
                 >
                   Apartment
+                </option>
+                <option
+                  value="STUDIO"
+                  className="bg-slate-900 text-slate-200"
+                >
+                  Studio
                 </option>
               </select>
             </div>

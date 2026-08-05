@@ -28,10 +28,10 @@ export type IUserData = {
   contactNo: string
   profilePhoto: string
   role: string
-  status: string
+  status: UserStatus
   createdAt: string
   updatedAt: string
-  properties?: []
+  properties?: IProperty[]
   landLordRequests?: []
   tenantRequests?: []
   reviews?: []
@@ -189,9 +189,16 @@ export interface IMetadata {
   totalPage: number
 }
 
-export interface IPorpertyData {
+export interface IPropertyData {
   success: boolean
   statusCode: number
   message: string
-  data: { metadata: IMetadata, properties: IProperty[] }
+  data: { metadata: IMetadata; properties: IProperty[] }
+}
+
+export interface IUserProfiles {
+  success: boolean
+  statusCode: number
+  message: string
+  data: { meta: IMetadata; users: IUserData[] }
 }

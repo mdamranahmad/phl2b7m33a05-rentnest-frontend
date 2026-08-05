@@ -136,7 +136,7 @@ export const PropertyCard = ({ property }: { property: IProperty }) => {
               <div className="flex h-6 w-6 items-center justify-center rounded-full border border-white/20 bg-slate-800 text-[10px] font-bold text-white">
                 {property.landLord.name.charAt(0).toUpperCase()}
               </div>
-              <span className="max-w-[100px] truncate text-slate-300">
+              <span className="max-w-25 truncate text-slate-300">
                 {property.landLord.name}
               </span>
             </div>

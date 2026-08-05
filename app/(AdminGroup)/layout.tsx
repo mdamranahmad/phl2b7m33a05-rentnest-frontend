@@ -187,7 +187,7 @@ export const DashboardLayout = ({
         </header>
 
         {/* View Content */}
-        <main className="mx-auto w-full max-w-7xl flex-1 [scrollbar-width:none] space-y-6 overflow-y-auto p-4 [-ms-overflow-style:none] lg:p-8 [&::-webkit-scrollbar]:hidden">
+        <main className="mx-auto w-full max-w-7xl flex-1 scrollbar-none] space-y-6 overflow-y-auto p-4 [-ms-overflow-style:none] lg:p-8 [&::-webkit-scrollbar]:hidden">
           {children}
         </main>
       </div>
