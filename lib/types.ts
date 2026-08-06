@@ -31,7 +31,11 @@ export type IUserData = {
   status: UserStatus
   createdAt: string
   updatedAt: string
-  properties?: IProperty[]
+  properties?: {
+    title: string
+    description: string
+    location: string
+  }[]
   landLordRequests?: []
   tenantRequests?: []
   reviews?: []
