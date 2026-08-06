@@ -31,7 +31,7 @@ const SIDEBAR_NAV: SidebarItem[] = [
   { label: "Dashboard", icon: LayoutDashboard, href: "/admin/admin-dashboard" },
   { label: "Properties", icon: Building2, href: "/admin/properties" },
   { label: "Users & Roles", icon: Users, href: "/admin/users", badge: "New" },
-  { label: "Rental Requests", icon: KeyRound, href: "/admin/requests" },
+  { label: "Rental Requests", icon: KeyRound, href: "/admin/rentals" },
   { label: "Transactions", icon: CreditCard, href: "/admin/transactions" },
   { label: "Settings", icon: Settings, href: "/admin/settings" },
 ]

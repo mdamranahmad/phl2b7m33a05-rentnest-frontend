@@ -12,7 +12,6 @@ export default async function AdminGetUsersPage({
 
   const PropertyFetcher = async () => {
     const usersData = await adminGetAllUsersAction({ query })
-    console.log(usersData)
     return <AdminGetUsersList initialData={usersData} />
   }
 

@@ -113,16 +113,16 @@ export type RentRequestStatus =
 //   landLordId: string
 // }
 
-export interface IRentalRequest {
-  id: string
-  rentRequestStatus: RentRequestStatus
-  propertyId: string
-  tenantId: string
-  landLordId: string
-  createdAt: string
-  updatedAt: string
-  property?: IProperty
-}
+// export interface IRentalRequest {
+//   id: string
+//   rentRequestStatus: RentRequestStatus
+//   propertyId: string
+//   tenantId: string
+//   landLordId: string
+//   createdAt: string
+//   updatedAt: string
+//   property?: IProperty
+// }
 
 export interface IReview {
   id: string
@@ -201,4 +201,27 @@ export interface IUserProfiles {
   statusCode: number
   message: string
   data: { meta: IMetadata; users: IUserData[] }
+}
+
+export interface IRentalRequest {
+  id: string
+  rentRequestStatus: RentRequestStatus
+  propertyId: string
+  tenantId: string
+  landLordId: string
+  createdAt: string
+  updatedAt: string
+  property: {
+    title: string
+    description: string
+    location: string
+  }
+  landLord: {
+    name: string
+    profilePhoto?: string | null
+  }
+  tenant: {
+    name: string
+    profilePhoto?: string | null
+  }
 }
