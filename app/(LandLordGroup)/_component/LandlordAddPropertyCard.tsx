@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useEffect } from "react"
+import React, { useState, useEffect, useTransition } from "react"
 import {
   Building2,
   MapPin,
@@ -8,10 +8,10 @@ import {
   Plus,
   X,
   Sparkles,
-  Upload,
-  Image as ImageIcon,
+  ImageIcon,
   CheckCircle2,
   Loader2,
+  Upload,
 } from "lucide-react"
 
 // Shadcn UI components
@@ -37,7 +37,10 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { landlordAddPropertyAction } from "../_action/LandlordAddPropertyAction"
+import { LandlordUpdatePropertyAction } from "../_action/LandlordUpdatePropertyAction"
 import { toast } from "sonner"
+import { useRouter } from "next/navigation"
+import { IProperty, TPropertyCategoryType } from "@/lib/types"
 
 const INITIAL_COMMON_AMENITIES = [
   "WiFi",
@@ -56,7 +59,7 @@ export interface PropertyData {
   description: string
   location: string
   price: number
-  category: string
+  category: TPropertyCategoryType | unknown
   isAvailable: string | boolean
   thumbnail?: string
   amenities: string[]
@@ -64,7 +67,7 @@ export interface PropertyData {
 }
 
 interface AddOrEditPropertyCardProps {
-  propertyData?: PropertyData | null
+  propertyData?: IProperty | null
   onSuccess?: (payload: PropertyData) => void
   onCancel?: () => void
 }
@@ -75,19 +78,21 @@ export default function LandlordAddPropertyCard({
   onCancel,
 }: AddOrEditPropertyCardProps) {
   const isEditMode = Boolean(propertyData)
+  const router = useRouter()
+  const [isPending, startTransition] = useTransition()
 
   // Async Execution & Error States
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
 
-  // Form Field States
+  // Form Field States (Ensured category & isAvailable exist in default state)
   const [formData, setFormData] = useState({
     title: "",
     description: "",
     location: "",
     price: "" as string | number,
-    category: "HOUSE",
-    isAvailable: true,
+    category: "HOUSE" as TPropertyCategoryType | string,
+    isAvailable: true as boolean,
   })
 
   // Amenities States
@@ -178,47 +183,84 @@ export default function LandlordAddPropertyCard({
   }
 
   // Async Form Submission Handler
-  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setIsSubmitting(true)
     setErrorMsg(null)
 
-    const payload: PropertyData = {
-      ...(propertyData?.id ? { id: propertyData.id } : {}),
-      title: formData.title,
-      description: formData.description,
-      location: formData.location,
-      price: Number(formData.price) || 0,
-      category: formData.category,
-      isAvailable: formData.isAvailable ? "Available" : "Unavailable",
-      amenities: amenities,
-      thumbnail: images[0] || "",
-      images: images,
-    }
-
     try {
-      // Replace with your actual Server Action or fetch endpoint:
-      const result = await landlordAddPropertyAction(payload)
+      let result
+      let submissionPayload: PropertyData
 
-      if (result.success && result.data) {
-        toast.success(result.message)
+      if (isEditMode) {
+        const updatePayload = {
+          title: formData.title,
+          description: formData.description,
+          location: formData.location,
+          price: Number(formData.price) || 0,
+          amenities: amenities,
+          thumbnail: images[0] || "",
+          images: images,
+        }
+
+        submissionPayload = {
+          ...updatePayload,
+          id: propertyData?.id,
+          category: formData.category,
+          isAvailable: formData.isAvailable,
+        }
+
+        result = await LandlordUpdatePropertyAction(
+          propertyData!.id,
+          updatePayload as any
+        )
+      } else {
+        const createPayload = {
+          title: formData.title,
+          description: formData.description,
+          location: formData.location,
+          price: Number(formData.price) || 0,
+          category: formData.category,
+          isAvailable: formData.isAvailable ? "Available" : "Unavailable",
+          amenities: amenities,
+          thumbnail: images[0] || "",
+          images: images,
+        }
+
+        submissionPayload = createPayload
+
+        result = await landlordAddPropertyAction(createPayload as any)
       }
 
-      //   // Mock async delay simulating database insertion
-      //   await new Promise((resolve) => setTimeout(resolve, 1000))
+      if (result?.success) {
+        toast.success(
+          result.message ||
+            (isEditMode
+              ? "Property updated successfully!"
+              : "Property added successfully!")
+        )
 
-      if (onSuccess) {
-        onSuccess(payload)
+        if (onSuccess) {
+          onSuccess(submissionPayload)
+        }
+
+        startTransition(() => {
+          router.refresh()
+        })
+      } else {
+        const errorText =
+          result?.message || "Failed to save property to database."
+        setErrorMsg(errorText)
+        toast.error(errorText)
       }
     } catch (err: unknown) {
       console.error("Failed to save property:", err)
-      if (err instanceof Error) {
-        setErrorMsg(err.message)
-      } else {
-        setErrorMsg(
-          "An unexpected error occurred while saving to the database."
-        )
-      }
+      const message =
+        err instanceof Error
+          ? err.message
+          : "An unexpected error occurred while saving to the database."
+      setErrorMsg(message)
+      toast.error(message)
     } finally {
       setIsSubmitting(false)
     }
@@ -279,11 +321,16 @@ export default function LandlordAddPropertyCard({
             {/* Category (4 Cols) */}
             <div className="space-y-2 md:col-span-4">
               <Label className="text-sm font-semibold text-slate-200">
-                Category
+                Category{" "}
+                {isEditMode && (
+                  <span className="text-xs font-normal text-slate-400">
+                    (Immutable)
+                  </span>
+                )}
               </Label>
               <Select
-                value={formData.category}
-                disabled={isSubmitting}
+                value={formData.category as string}
+                disabled={isSubmitting || isEditMode}
                 onValueChange={(val) =>
                   setFormData({ ...formData, category: val ?? "HOUSE" })
                 }
@@ -495,7 +542,12 @@ export default function LandlordAddPropertyCard({
           <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 p-4">
             <div className="space-y-0.5">
               <Label className="text-sm font-semibold text-white">
-                Listing Availability
+                Listing Availability{" "}
+                {isEditMode && (
+                  <span className="text-xs font-normal text-slate-400">
+                    (Immutable)
+                  </span>
+                )}
               </Label>
               <p className="text-xs text-slate-400">
                 Should this property immediately show up as Available to
@@ -512,7 +564,7 @@ export default function LandlordAddPropertyCard({
               </span>
               <Switch
                 checked={formData.isAvailable}
-                disabled={isSubmitting}
+                disabled={isSubmitting || isEditMode}
                 onCheckedChange={(checked) =>
                   setFormData({ ...formData, isAvailable: checked })
                 }
@@ -537,7 +589,7 @@ export default function LandlordAddPropertyCard({
             disabled={isSubmitting}
             className="bg-emerald-500 px-6 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400 disabled:opacity-50"
           >
-            {isSubmitting ? (
+            {isSubmitting || isPending ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 Saving...

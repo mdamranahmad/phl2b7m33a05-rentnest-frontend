@@ -154,8 +154,8 @@ export interface IUserProfile {
   reviews: IReview[]
 }
 
-type TPropertyCategoryType = {
-  categoryType: string
+export type TPropertyCategoryType = {
+  categoryType: TPropertyCategory
 }
 
 type TLandlord = {
@@ -230,4 +230,4 @@ export interface IRentalRequest {
   }
 }
 
-export type TPropertyCategiry = "HOUSE" | "APARTMENT" | "STUDIO"
+export type TPropertyCategory = "HOUSE" | "APARTMENT" | "STUDIO"

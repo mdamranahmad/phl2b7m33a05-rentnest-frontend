@@ -25,8 +25,6 @@ export const landlordAddPropertyAction = async (payload: PropertyData) => {
         "content-type": "application/json",
       },
       body: JSON.stringify(payload),
-      cache: "force-cache",
-      next: { revalidate: 60 * 60 * 24, tags: ["landlord-properties"] },
     }
   )
 

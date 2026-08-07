@@ -177,20 +177,16 @@ export default function LandlordAddPropertyCard({
     if (onSuccess) {
       onSuccess(payload)
     } else {
-      alert(
-        `Property ${
-          isEditMode ? "updated" : "created"
-        } successfully!`
-      )
+      alert(`Property ${isEditMode ? "updated" : "created"} successfully!`)
     }
   }
 
   return (
     <Card className="relative mx-auto w-full max-w-4xl space-y-6 overflow-hidden rounded-3xl border border-white/30 border-t-white/60 bg-slate-900/40 p-6 shadow-[0_20px_50px_rgba(0,0,0,0.5)] backdrop-blur-2xl backdrop-saturate-200 dark:bg-slate-950/40">
       {/* Specular Highlight Overlay for Realistic Glass Refraction */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/15 via-transparent to-transparent" />
+      <div className="pointer-events-none absolute inset-0 bg-linear-to-br from-white/15 via-transparent to-transparent" />
 
-      <CardHeader className="relative z-10 border-b border-white/20 pb-5 px-0 pt-0">
+      <CardHeader className="relative z-10 border-b border-white/20 px-0 pt-0 pb-5">
         <div className="flex items-center gap-3.5">
           <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/30 bg-white/10 text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.4)] backdrop-blur-md">
             <Building2 className="h-6 w-6" />
@@ -365,7 +361,7 @@ export default function LandlordAddPropertyCard({
                     key={item}
                     variant="outline"
                     onClick={() => handleToggleAmenity(item)}
-                    className={`cursor-pointer rounded-xl px-3 py-1.5 text-xs font-medium transition-all backdrop-blur-md sm:text-sm ${
+                    className={`cursor-pointer rounded-xl px-3 py-1.5 text-xs font-medium backdrop-blur-md transition-all sm:text-sm ${
                       isSelected
                         ? "border-white/60 bg-white/25 text-white shadow-[0_2px_8px_rgba(255,255,255,0.2)]"
                         : "border-white/20 bg-black/30 text-slate-300 hover:border-white/40 hover:bg-white/10 hover:text-white"
