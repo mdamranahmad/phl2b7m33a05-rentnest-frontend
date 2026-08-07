@@ -183,7 +183,7 @@ export default function LandlordAddPropertyCard({
   }
 
   // Async Form Submission Handler
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
     setIsSubmitting(true)
     setErrorMsg(null)
@@ -233,13 +233,6 @@ export default function LandlordAddPropertyCard({
       }
 
       if (result?.success) {
-        toast.success(
-          result.message ||
-            (isEditMode
-              ? "Property updated successfully!"
-              : "Property added successfully!")
-        )
-
         if (onSuccess) {
           onSuccess(submissionPayload)
         }
@@ -247,6 +240,14 @@ export default function LandlordAddPropertyCard({
         startTransition(() => {
           router.refresh()
         })
+
+        toast.success(
+          result.message ||
+            (isEditMode
+              ? "Property updated successfully!"
+              : "Property added successfully!")
+        )
+        
       } else {
         const errorText =
           result?.message || "Failed to save property to database."
