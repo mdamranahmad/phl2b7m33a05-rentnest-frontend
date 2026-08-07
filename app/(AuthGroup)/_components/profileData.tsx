@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
@@ -21,6 +21,7 @@ import {
   MessageSquare,
 } from "lucide-react"
 import { IUserData } from "@/lib/types"
+import Link from "next/link"
 
 export const ProfileData = ({ user }: { user: IUserData }) => {
   const [activeTab, setActiveTab] = useState("requests")
@@ -60,7 +61,7 @@ export const ProfileData = ({ user }: { user: IUserData }) => {
                   </AvatarFallback>
                 </Avatar>
                 <span
-                  className="absolute bottom-0 right-0 h-4 w-4 rounded-full border-2 border-slate-950 bg-emerald-500"
+                  className="absolute right-0 bottom-0 h-4 w-4 rounded-full border-2 border-slate-950 bg-emerald-500"
                   title="Active"
                 />
               </div>
@@ -100,15 +101,18 @@ export const ProfileData = ({ user }: { user: IUserData }) => {
         </section>
 
         {/* DASHBOARD BODY GRID */}
-        <Tabs defaultValue="requests" value={activeTab} onValueChange={setActiveTab} className="grid gap-6 md:grid-cols-4">
-          
+        <Tabs
+          defaultValue="requests"
+          value={activeTab}
+          onValueChange={setActiveTab}
+          className="grid gap-6 md:grid-cols-4"
+        >
           {/* LEFT COLUMN: Profile Info & Navigation */}
           <div className="space-y-6 md:col-span-1">
-            
             {/* TAB NAVIGATION PANEL */}
             <Card className="border-white/10 bg-slate-900/40 backdrop-blur-xl">
-              <CardHeader className="pb-3 pt-4">
-                <CardTitle className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <CardHeader className="pt-4 pb-3">
+                <CardTitle className="text-xs font-semibold tracking-wider text-slate-400 uppercase">
                   Navigation
                 </CardTitle>
               </CardHeader>
@@ -120,7 +124,10 @@ export const ProfileData = ({ user }: { user: IUserData }) => {
                   >
                     <FileText className="h-4 w-4" />
                     <span>Rental Requests</span>
-                    <Badge variant="secondary" className="ml-auto bg-slate-800 text-slate-300">
+                    <Badge
+                      variant="secondary"
+                      className="ml-auto bg-slate-800 text-slate-300"
+                    >
                       {user?.tenantRequests?.length ?? 0}
                     </Badge>
                   </TabsTrigger>
@@ -131,7 +138,10 @@ export const ProfileData = ({ user }: { user: IUserData }) => {
                   >
                     <MessageSquare className="h-4 w-4" />
                     <span>Reviews</span>
-                    <Badge variant="secondary" className="ml-auto bg-slate-800 text-slate-300">
+                    <Badge
+                      variant="secondary"
+                      className="ml-auto bg-slate-800 text-slate-300"
+                    >
                       {user?.reviews?.length ?? 0}
                     </Badge>
                   </TabsTrigger>
@@ -141,8 +151,8 @@ export const ProfileData = ({ user }: { user: IUserData }) => {
 
             {/* PERSONAL DETAILS CARD */}
             <Card className="border-white/10 bg-slate-900/40 text-slate-50 backdrop-blur-xl">
-              <CardHeader className="border-b border-white/10 pb-3 pt-4">
-                <CardTitle className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <CardHeader className="border-b border-white/10 pt-4 pb-3">
+                <CardTitle className="text-xs font-semibold tracking-wider text-slate-400 uppercase">
                   Personal Info
                 </CardTitle>
               </CardHeader>
@@ -191,8 +201,12 @@ export const ProfileData = ({ user }: { user: IUserData }) => {
                 <Card className="border-white/10 bg-slate-900/30 text-center text-slate-400 backdrop-blur-md">
                   <CardContent className="py-12">
                     <Home className="mx-auto mb-3 h-10 w-10 text-slate-600" />
-                    <p className="text-base font-medium text-slate-300">No rental requests found</p>
-                    <p className="text-xs text-slate-500">You haven't submitted any property requests yet.</p>
+                    <p className="text-base font-medium text-slate-300">
+                      No rental requests found
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      You haven't submitted any property requests yet.
+                    </p>
                   </CardContent>
                 </Card>
               ) : (
@@ -210,7 +224,8 @@ export const ProfileData = ({ user }: { user: IUserData }) => {
                           </span>
                         </div>
                         <p className="flex items-center gap-1.5 text-xs text-slate-400">
-                          <Clock className="h-3.5 w-3.5 text-slate-500" /> Submitted on{" "}
+                          <Clock className="h-3.5 w-3.5 text-slate-500" />{" "}
+                          Submitted on{" "}
                           {new Date(req.createdAt).toLocaleDateString()}
                         </p>
                       </div>
@@ -228,13 +243,17 @@ export const ProfileData = ({ user }: { user: IUserData }) => {
                           <CheckCircle2 className="mr-1 h-3 w-3" />
                           {req.rentRequestStatus}
                         </Badge>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="border-white/10 bg-slate-800/80 text-xs text-slate-200 hover:bg-slate-700"
+                        <Link
+                          href={`/rentals/${req.id}`}
+                          className={buttonVariants({
+                            size: "sm",
+                            variant: "outline",
+                            className:
+                              "border-white/10 bg-slate-800/80 text-xs text-slate-200 hover:bg-slate-700",
+                          })}
                         >
                           View Details
-                        </Button>
+                        </Link>
                       </div>
                     </CardContent>
                   </Card>
@@ -248,8 +267,12 @@ export const ProfileData = ({ user }: { user: IUserData }) => {
                 <Card className="border-white/10 bg-slate-900/30 text-center text-slate-400 backdrop-blur-md">
                   <CardContent className="py-12">
                     <Star className="mx-auto mb-3 h-10 w-10 text-slate-600" />
-                    <p className="text-base font-medium text-slate-300">No reviews submitted</p>
-                    <p className="text-xs text-slate-500">You haven't posted any landlord or property reviews yet.</p>
+                    <p className="text-base font-medium text-slate-300">
+                      No reviews submitted
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      You haven't posted any landlord or property reviews yet.
+                    </p>
                   </CardContent>
                 </Card>
               ) : (

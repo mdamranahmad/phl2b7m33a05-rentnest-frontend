@@ -66,7 +66,7 @@ export function Navbar() {
         ...commonLinks,
         ...profileLink,
         { href: "/dashboard", label: "Dashboard", icon: BarChart3 },
-        { href: "/browse", label: "Browse Properties", icon: Search },
+        { href: "/properties", label: "Browse Properties", icon: Search },
         { href: "/requests", label: "My Requests", icon: ClipboardList },
       ]
     }

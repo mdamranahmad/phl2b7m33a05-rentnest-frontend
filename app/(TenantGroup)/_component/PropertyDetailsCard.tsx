@@ -1,7 +1,6 @@
-// app/properties/[id]/page.tsx
 "use client"
 
-import React, { useState } from "react"
+import { useState } from "react"
 import {
   MapPin,
   Wifi,
@@ -24,14 +23,7 @@ import Link from "next/link"
 // shadcn/ui components
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import {
@@ -40,6 +32,10 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { AvailabilityStatus } from "@/lib/types"
+import { toast } from "sonner"
+import { SubmitRentalRequestAction } from "../_action/SubmitRentalRequestAction"
+import { useRouter } from "next/navigation"
 
 export interface Property {
   id: string
@@ -50,7 +46,7 @@ export interface Property {
   amenities: string[]
   thumbnail: string | null
   images: string[]
-  isAvailable: "AVAILABLE" | "UNAVAILABLE" | string
+  isAvailable: AvailabilityStatus
   createdAt: string
   updatedAt: string
   categoryId: string
@@ -70,12 +66,14 @@ const getAmenityIcon = (amenity: string) => {
   return <CheckCircle2 className="h-4 w-4 text-emerald-400" />
 }
 
-export default function LandlordPropertyDetailsCard({
+export default function PropertyDetailsCard({
   property,
 }: {
   property: Property
 }) {
   const [isSaved, setIsSaved] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const router = useRouter()
 
   const galleryImages =
     property.images && property.images.length > 0
@@ -84,7 +82,7 @@ export default function LandlordPropertyDetailsCard({
         ? [property.thumbnail]
         : []
 
-  const isAvailable = property.isAvailable === "AVAILABLE"
+  const isAvailable = property.isAvailable === "Available"
   const formattedDate = new Date(property.updatedAt).toLocaleDateString(
     "en-US",
     {
@@ -94,23 +92,43 @@ export default function LandlordPropertyDetailsCard({
     }
   )
 
+  const handleSubmitRentalRequest = async () => {
+    if (!property?.id) return
+    try {
+      setLoading(true)
+
+      const payload = { propertyId: property.id }
+
+      const result = await SubmitRentalRequestAction(property.id, payload)
+
+      if (result.success) {
+        router.refresh()
+        toast.success(result.message)
+      }
+
+      // onActionChange?.()
+    } catch (error) {
+      console.error("Failed to submit rental request for property:", error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   return (
     <TooltipProvider>
       <div className="min-h-screen bg-slate-950 p-4 text-slate-100 lg:p-8">
         <div className="mx-auto max-w-6xl space-y-8">
           {/* Top Bar Navigation */}
           <div className="flex items-center justify-between">
-            <Button
-              variant="outline"
-              size="sm"
+            <Link
+              href="/properties"
+              // variant="outline"
+              // size="sm"
               className="border-white/10 bg-white/5 text-slate-200 hover:bg-white/10"
-              render={
-                <Link href="/landlord/properties">
-                  <ArrowLeft className="mr-2 h-4 w-4" />
-                  Back to Properties
-                </Link>
-              }
-            ></Button>
+            >
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Back to Properties
+            </Link>
 
             <div className="flex items-center gap-2">
               <Tooltip>
@@ -227,6 +245,7 @@ export default function LandlordPropertyDetailsCard({
                 >
                   <Building className="h-3 w-3" />
                   ID: {property.id.slice(0, 8)}
+                  {/* ID: {property.id} */}
                 </Badge>
                 <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
                   {property.title}
@@ -329,6 +348,7 @@ export default function LandlordPropertyDetailsCard({
 
                   <Button
                     disabled={!isAvailable}
+                    onClick={handleSubmitRentalRequest}
                     className={`w-full text-xs font-bold ${
                       isAvailable
                         ? "bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400"
@@ -346,13 +366,19 @@ export default function LandlordPropertyDetailsCard({
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-slate-400">Landlord ID</span>
                       <span className="font-mono text-slate-200">
-                        {property.landLordId.slice(0, 8)}...
+                        {property.landLordId
+                          ? property.landLordId?.slice(0, 8)
+                          : ""}
+                        ...
                       </span>
                     </div>
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-slate-400">Category ID</span>
                       <span className="font-mono text-slate-200">
-                        {property.categoryId.slice(0, 8)}...
+                        {property.categoryId
+                          ? property.categoryId.slice(0, 8)
+                          : ""}
+                        ...
                       </span>
                     </div>
                   </div>

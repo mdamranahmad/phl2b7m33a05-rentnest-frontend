@@ -2,7 +2,17 @@
 
 import { cookies } from "next/headers"
 
-export const landlordGetPropertyDetailsAction = async (id: string) => {
+export const TenantGetRentalRequestsAction = async ({
+  query,
+}: {
+  query?: { [key: string]: string | string[] | undefined }
+}) => {
+  const params = new URLSearchParams()
+
+  if (query && query.searchTerm) {
+    params.set("searchTerm", query.searchTerm as string)
+  }
+
   const cookieStore = await cookies()
 
   const accessToken = cookieStore.get("accessToken")?.value || null
@@ -15,13 +25,13 @@ export const landlordGetPropertyDetailsAction = async (id: string) => {
   }
 
   const res = await fetch(
-    `${process.env.BACKEND_URL}/api/landlord/properties/${id}`,
+    `${process.env.BACKEND_URL}/api/rentals?${params.toString()}`,
     {
       headers: {
         Cookie: `accessToken=${accessToken}`,
       },
       cache: "force-cache",
-      next: { revalidate: 60 * 60 * 24 },
+      next: { revalidate: 60 * 60 * 24, tags: ["rent-requests"] },
     }
   )
 
