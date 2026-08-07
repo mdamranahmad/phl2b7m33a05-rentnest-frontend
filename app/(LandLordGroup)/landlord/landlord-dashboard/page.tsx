@@ -32,9 +32,9 @@ export default async function LandlordDashboardPage() {
       </div> */}
 
       {/* Dashboard View Component */}
-      <DashboardLayout user={userProfile.data} activeTab="Overview">
+      {/* <DashboardLayout user={userProfile.data} activeTab="Overview"> */}
         {userProfile.data.role === "LANDLORD" && <LandlordView />}
-      </DashboardLayout>
+      {/* </DashboardLayout> */}
     </div>
   )
 }

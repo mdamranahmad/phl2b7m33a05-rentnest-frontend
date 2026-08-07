@@ -42,29 +42,24 @@ export const viewport: Viewport = {
   maximumScale: 5,
   userScalable: true,
 }
-
 export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
   const userProfile = await getCachedUserProfile()
-
   const user = userProfile?.success ? userProfile.data : null
 
   return (
     <html lang="en" className="bg-background">
-      <body className="min-h-screen bg-slate-950/40 font-sans antialiased shadow-xl backdrop-blur-xl backdrop-saturate-150 transition-all">
-        {user ? (
-          <UserProvider user={userProfile.data}>
-            <Navbar />
-            <main>{children}</main>
-            <Toaster position="top-right" richColors />
-            {process.env.NODE_ENV === "production" && <Analytics />}
-          </UserProvider>
-        ) : (
+      <body className="min-h-screen bg-slate-950 font-sans text-slate-100 antialiased">
+        {/* UserProvider receives user (User object or null) */}
+        <UserProvider user={user}>
+          <Navbar />
           <main>{children}</main>
-        )}
+          <Toaster position="top-right" richColors />
+          {process.env.NODE_ENV === "production" && <Analytics />}
+        </UserProvider>
       </body>
     </html>
   )

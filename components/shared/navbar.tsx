@@ -8,33 +8,27 @@ import {
   X,
   Home,
   LogOut,
-  Settings,
   BarChart3,
   Bell,
   User,
   Search,
-  Users,
-  ShieldAlert,
   ClipboardList,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { logOut } from "@/app/services/logout"
-import { IUser } from "@/lib/types"
 import { toast } from "sonner"
 import { useUser } from "../provider/UserProvider"
 
-interface NavbarProps {
-  user: IUser
-}
-
 export function Navbar() {
+  // Directly returns IUserProfile | null from updated UserProvider
   const user = useUser()
+
   const pathname = usePathname()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const router = useRouter()
 
-  // Derive auth & role status directly from props
+  // Derive auth & role status
   const isAuthenticated = Boolean(user)
   const userData = user
   const userRole = userData?.role
@@ -86,7 +80,7 @@ export function Navbar() {
           label: "Dashboard",
           icon: BarChart3,
         },
-        { href: "/properties", label: "My Properties", icon: Home },
+        { href: "/landlord/properties", label: "My Properties", icon: Home },
         { href: "/requests", label: "Rental Requests", icon: Bell },
       ]
     }
@@ -96,10 +90,6 @@ export function Navbar() {
         ...commonLinks,
         ...profileLink,
         { href: "/admin/admin-dashboard", label: "Dashboard", icon: BarChart3 },
-        { href: "/moderation", label: "Moderation", icon: ShieldAlert },
-        { href: "/users", label: "Users", icon: Users },
-        { href: "/reports", label: "Reports", icon: Bell },
-        { href: "/settings", label: "Settings", icon: Settings },
       ]
     }
 
@@ -130,7 +120,7 @@ export function Navbar() {
 
               return (
                 <Link
-                  key={userRole + link.href}
+                  key={link.href}
                   href={link.href}
                   className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-all ${
                     isActive
@@ -164,7 +154,6 @@ export function Navbar() {
                     </span>
                   </div>
 
-                  {/* Shadcn Avatar with Profile Picture support */}
                   <Avatar className="h-9 w-9 border border-emerald-500/40 shadow-inner">
                     <AvatarImage
                       src={userData?.profilePhoto || undefined}
@@ -210,6 +199,7 @@ export function Navbar() {
 
             {/* Mobile Hamburger Toggle */}
             <button
+              type="button"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               className="inline-flex items-center justify-center rounded-lg border border-white/20 bg-white/10 p-2 text-white hover:bg-white/20 md:hidden"
               aria-label="Toggle Navigation Menu"

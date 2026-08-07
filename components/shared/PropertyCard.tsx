@@ -79,7 +79,7 @@ export const PropertyCard = ({ property }: { property: IProperty }) => {
         <div className="absolute top-3 right-3">
           <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-slate-950/80 px-2.5 py-1 text-[11px] font-semibold text-slate-200 backdrop-blur-md">
             <Building2 className="h-3 w-3 text-emerald-400" />
-            {property.category.categoryType}
+            {property.category ? property.category.categoryType : "House"}
           </span>
         </div>
 
@@ -134,28 +134,32 @@ export const PropertyCard = ({ property }: { property: IProperty }) => {
           <div className="flex items-center justify-between text-xs text-slate-400">
             <div className="flex items-center gap-2">
               <div className="flex h-6 w-6 items-center justify-center rounded-full border border-white/20 bg-slate-800 text-[10px] font-bold text-white">
-                {property.landLord.name.charAt(0).toUpperCase()}
+                {property.landLord
+                  ? property.landLord.name.charAt(0).toUpperCase()
+                  : null}
               </div>
               <span className="max-w-25 truncate text-slate-300">
-                {property.landLord.name}
+                {property.landLord ? property.landLord.name : null}
               </span>
             </div>
 
             <div className="flex items-center gap-3 text-[11px]">
               <span className="flex items-center gap-1 text-slate-400">
                 <User className="h-3 w-3 text-emerald-400" />
-                {property._count.rentalRequests} Requests
+                {property._count ? property._count.rentalRequests : null}{" "}
+                Requests
               </span>
               <span className="flex items-center gap-1 text-slate-400">
                 <MessageSquare className="h-3 w-3 text-sky-400" />
-                {property._count.reviews} Reviews
+                {property._count ? property._count.reviews : null}{" "}
+                Reviews
               </span>
             </div>
           </div>
 
           {/* Details Link */}
           <Link
-            href={`/properties/${property.id}`}
+            href={`landlord/properties/${property.id}`}
             className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/5 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-500 hover:text-slate-950"
           >
             <span>View Details</span>

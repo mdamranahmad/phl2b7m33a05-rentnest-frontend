@@ -229,3 +229,5 @@ export interface IRentalRequest {
     profilePhoto?: string | null
   }
 }
+
+export type TPropertyCategiry = "HOUSE" | "APARTMENT" | "STUDIO"
