@@ -1,8 +1,10 @@
 "use client"
 
-import React from "react"
+import React, { useTransition } from "react"
 import Link from "next/link"
 import Image from "next/image"
+import { usePathname, useRouter } from "next/navigation"
+import { toast } from "sonner"
 import {
   Building2,
   Calendar,
@@ -14,6 +16,11 @@ import {
   MapPin,
   XCircle,
   AlertCircle,
+  Trash2,
+  Loader2,
+  ArrowRight,
+  Check,
+  X,
 } from "lucide-react"
 
 export type TrRentRequestStatus =
@@ -29,7 +36,7 @@ export type TrRentRequestStatus =
 export interface TrIUserSummary {
   id: string
   name: string
-  email?: string // Added optional email
+  email?: string
   profilePhoto?: string | null
 }
 
@@ -38,7 +45,7 @@ export interface TrIPropertySummary {
   title: string
   description?: string
   location: string
-  price?: number // Added optional price
+  price?: number
 }
 
 export interface TrIPayment {
@@ -58,14 +65,16 @@ export interface TrIRentalRequest {
   createdAt: string
   updatedAt: string
 
-  // Optional nested populated relations
   landLord?: TrIUserSummary
   tenant?: TrIUserSummary
   property?: TrIPropertySummary
-  payments?: TrIPayment[] // Added optional payments array
+  payments?: TrIPayment[]
 }
 
-// Status badge mapping matching the dark glassmorphism theme
+export interface UpdateStatusPayload {
+  rentRequestStatus: "APPROVED" | "REJECTED" | string
+}
+
 const STATUS_CONFIG: Record<
   TrRentRequestStatus | string,
   { label: string; style: string; icon: React.ElementType }
@@ -114,11 +123,40 @@ const STATUS_CONFIG: Record<
 
 interface RentalRequestDetailsProps {
   request: TrIRentalRequest
+  userRole?: "LANDLORD" | "TENANT" | "ADMIN" // Pass logged-in user's role
+  onDeleteAction?: (id: string) => Promise<{ success: boolean; message?: string }>
+  onPaymentAction?: (requestId: string) => Promise<{ success: boolean; checkoutUrl?: string; message?: string }>
+  onUpdateStatusAction?: (
+    requestId: string,
+    payload: UpdateStatusPayload
+  ) => Promise<{ success: boolean; message?: string }>
 }
 
 export const TenantRentRequestDetails: React.FC<RentalRequestDetailsProps> = ({
   request,
+  userRole = "TENANT",
+  onDeleteAction,
+  onPaymentAction,
+  onUpdateStatusAction,
 }) => {
+  const pathname = usePathname()
+  const router = useRouter()
+
+  const [isDeleting, startDeleteTransition] = useTransition()
+  const [isPaying, startPaymentTransition] = useTransition()
+  const [isUpdatingStatus, startStatusTransition] = useTransition()
+
+  // Route & Role checks
+  const isRentalRoute = pathname?.startsWith("/rentals")
+  const isLandlord = userRole === "LANDLORD"
+  const isTenant = userRole === "TENANT"
+
+  // Status checks
+  const isPendingReview =
+    request.rentRequestStatus === "PENDING" ||
+    request.rentRequestStatus === "PENDING_REVIEW"
+  const isPaymentPending = request.rentRequestStatus === "PAYMENT_PENDING"
+
   const statusConfig =
     STATUS_CONFIG[request.rentRequestStatus] || STATUS_CONFIG.PENDING
   const StatusIcon = statusConfig.icon
@@ -129,6 +167,98 @@ export const TenantRentRequestDetails: React.FC<RentalRequestDetailsProps> = ({
   const landlordInitial = request.landLord?.name
     ? request.landLord.name.charAt(0).toUpperCase()
     : "L"
+
+  // Handle Landlord Decision (Approve / Reject)
+  const handleUpdateStatus = (targetStatus: "APPROVED" | "REJECTED") => {
+    const actionLabel = targetStatus === "APPROVED" ? "approve" : "reject"
+    const confirmed = window.confirm(
+      `Are you sure you want to ${actionLabel} this rental request?`
+    )
+    if (!confirmed) return
+
+    startStatusTransition(async () => {
+      try {
+        const payload: UpdateStatusPayload = { rentRequestStatus: targetStatus }
+        const res = onUpdateStatusAction
+          ? await onUpdateStatusAction(request.id, payload)
+          : { success: false, message: "Server action not configured." }
+
+        if (res?.success) {
+          toast.success(
+            res.message || `Rental request successfully ${targetStatus.toLowerCase()}`
+          )
+          router.refresh() // Revalidates server data and re-renders view
+        } else {
+          toast.error(res?.message || `Failed to ${actionLabel} rental request`)
+        }
+      } catch (error) {
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : "An error occurred while updating status"
+        )
+      }
+    })
+  }
+
+  // Handle Tenant Delete Action
+  const handleDelete = () => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this rental request?"
+    )
+    if (!confirmed) return
+
+    startDeleteTransition(async () => {
+      try {
+        const res = onDeleteAction
+          ? await onDeleteAction(request.id)
+          : { success: true }
+
+        if (res?.success) {
+          toast.success(res.message || "Rental request deleted successfully")
+          router.push("/rentals")
+          router.refresh()
+        } else {
+          toast.error(res?.message || "Failed to delete rental request")
+        }
+      } catch (error) {
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : "An unexpected error occurred during deletion"
+        )
+      }
+    })
+  }
+
+  // Handle Tenant Payment Action
+  const handlePayment = () => {
+    startPaymentTransition(async () => {
+      try {
+        const res = onPaymentAction
+          ? await onPaymentAction(request.id)
+          : { success: false, message: "Payment action not implemented" }
+
+        if (res?.success) {
+          toast.success(res.message || "Checkout session created successfully")
+          router.refresh()
+          if (res.checkoutUrl) {
+            window.location.href = res.checkoutUrl
+          }
+        } else {
+          toast.error(res?.message || "Failed to initiate payment checkout")
+        }
+      } catch (error) {
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : "An unexpected error occurred during payment processing"
+        )
+      }
+    })
+  }
+
+  const isAnyActionPending = isDeleting || isPaying || isUpdatingStatus
 
   return (
     <div className="space-y-6 text-slate-100">
@@ -146,12 +276,93 @@ export const TenantRentRequestDetails: React.FC<RentalRequestDetailsProps> = ({
             </h1>
           </div>
 
-          <span
-            className={`inline-flex items-center gap-2 self-start rounded-full border px-4 py-1.5 text-xs font-semibold sm:self-center ${statusConfig.style}`}
-          >
-            <StatusIcon className="h-4 w-4 shrink-0" />
-            {statusConfig.label}
-          </span>
+          <div className="flex flex-wrap items-center gap-3">
+            <span
+              className={`inline-flex items-center gap-2 self-start rounded-full border px-4 py-1.5 text-xs font-semibold sm:self-center ${statusConfig.style}`}
+            >
+              <StatusIcon className="h-4 w-4 shrink-0" />
+              {statusConfig.label}
+            </span>
+
+            {/* Role-based Dynamic Action Buttons */}
+            {isRentalRoute && (
+              <div className="flex items-center gap-2">
+                {/* --- LANDLORD ACTIONS --- */}
+                {isLandlord && isPendingReview && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => handleUpdateStatus("APPROVED")}
+                      disabled={isAnyActionPending}
+                      className="flex items-center gap-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 px-3.5 py-2 text-xs font-semibold text-emerald-300 transition-all hover:bg-emerald-500 hover:text-slate-950 disabled:opacity-50"
+                    >
+                      {isUpdatingStatus ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Check className="h-4 w-4" />
+                      )}
+                      <span>Approve Request</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleUpdateStatus("REJECTED")}
+                      disabled={isAnyActionPending}
+                      className="flex items-center gap-1.5 rounded-xl bg-rose-500/20 border border-rose-500/40 px-3.5 py-2 text-xs font-semibold text-rose-300 transition-all hover:bg-rose-500 hover:text-white disabled:opacity-50"
+                    >
+                      {isUpdatingStatus ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <X className="h-4 w-4" />
+                      )}
+                      <span>Reject Request</span>
+                    </button>
+                  </>
+                )}
+
+                {/* --- TENANT ACTIONS --- */}
+                {isTenant && isPaymentPending && (
+                  <button
+                    type="button"
+                    onClick={handlePayment}
+                    disabled={isAnyActionPending}
+                    className="flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 transition-all hover:bg-emerald-400 disabled:opacity-50"
+                  >
+                    {isPaying ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <span>Processing...</span>
+                      </>
+                    ) : (
+                      <>
+                        <CreditCard className="h-4 w-4" />
+                        <span>Proceed to Payment</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </>
+                    )}
+                  </button>
+                )}
+
+                {/* --- DELETE ACTION (Tenant or Admin) --- */}
+                {(isTenant || userRole === "ADMIN") && (
+                  <button
+                    type="button"
+                    onClick={handleDelete}
+                    disabled={isAnyActionPending}
+                    className="flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs font-medium text-rose-400 transition-colors hover:bg-rose-500 hover:text-white disabled:opacity-50"
+                    title="Delete Rental Request"
+                  >
+                    {isDeleting ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Trash2 className="h-4 w-4" />
+                    )}
+                    <span className="hidden sm:inline">Delete</span>
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 

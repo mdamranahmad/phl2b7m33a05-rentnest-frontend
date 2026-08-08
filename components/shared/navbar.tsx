@@ -67,7 +67,7 @@ export function Navbar() {
         ...profileLink,
         { href: "/dashboard", label: "Dashboard", icon: BarChart3 },
         { href: "/properties", label: "Browse Properties", icon: Search },
-        { href: "/requests", label: "My Requests", icon: ClipboardList },
+        { href: "/rentals", label: "My Requests", icon: ClipboardList },
       ]
     }
 
@@ -81,7 +81,7 @@ export function Navbar() {
           icon: BarChart3,
         },
         { href: "/landlord/properties", label: "My Properties", icon: Home },
-        { href: "/requests", label: "Rental Requests", icon: Bell },
+        { href: "/landlord/requests", label: "Rental Requests", icon: Bell },
       ]
     }
 
