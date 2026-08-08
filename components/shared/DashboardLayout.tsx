@@ -46,7 +46,7 @@ const SIDEBAR_NAV: Record<Role, SidebarItem[]> = {
     { label: "Dashboard", icon: LayoutDashboard, href: "/tenant" },
     { label: "My Applications", icon: FileText, href: "/rentals" },
     { label: "Active Lease", icon: KeyRound, href: "/tenant/lease" },
-    { label: "Payments", icon: CreditCard, href: "/tenant/payments" },
+    { label: "Payments", icon: CreditCard, href: "/payment" },
     { label: "Settings", icon: Settings, href: "/tenant/settings" },
   ],
 };

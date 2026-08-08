@@ -231,3 +231,68 @@ export interface IRentalRequest {
 }
 
 export type TPropertyCategory = "HOUSE" | "APARTMENT" | "STUDIO"
+
+export interface IPayment {
+  id: string
+  transactionId: string
+  amount: string
+  method: string
+  provider: string
+  status: string
+  paidAt: string
+  createdAt: string
+  updatedAt: string
+  rentalRequestId: string
+  customerId: string
+}
+
+// export interface IPaymentDetailsPayload {
+//   success: boolean
+//   statusCode: number
+//   message: string
+//   data: {
+//     id: string
+//     transactionId: string
+//     amount: string
+//     method: string
+//     provider: string
+//     status: "COMPLETED" | "PENDING" | "FAILED" | "REFUNDED" | string
+//     paidAt: string
+//     createdAt: string
+//     updatedAt: string
+//     rentalRequestId: string
+//     customerId: string
+//     rentalRequest: {
+//       id: string
+//       rentRequestStatus: string
+//       propertyId: string
+//       tenantId: string
+//       landLordId: string
+//       createdAt: string
+//       updatedAt: string
+//     }
+//   }
+// }
+
+export interface IPaymentDetails {
+  id: string
+  transactionId: string
+  amount: string
+  method: string
+  provider: string
+  status: string
+  paidAt: string
+  createdAt: string
+  updatedAt: string
+  rentalRequestId: string
+  customerId: string
+  rentalRequest: {
+    id: string
+    rentRequestStatus: string
+    propertyId: string
+    tenantId: string
+    landLordId: string
+    createdAt: string
+    updatedAt: string
+  }
+}
