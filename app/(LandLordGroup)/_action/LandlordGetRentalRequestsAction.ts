@@ -30,8 +30,9 @@ export const LandlordGetRentalRequestsAction = async ({
       headers: {
         Cookie: `accessToken=${accessToken}`,
       },
-      cache: "force-cache",
-      next: { revalidate: 60 * 60 * 24, tags: ["my-rental-requests"] },
+      cache: "no-store"
+      // cache: "force-cache",
+      // next: { revalidate: 60 * 60 * 24, tags: ["my-rental-requests"] },
     }
   )
 

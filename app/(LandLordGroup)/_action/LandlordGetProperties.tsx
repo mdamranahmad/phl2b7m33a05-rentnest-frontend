@@ -30,8 +30,9 @@ export const landlordGetAllPropertiesAction = async ({
       headers: {
         Cookie: `accessToken=${accessToken}`,
       },
-      cache: "force-cache",
-      next: { revalidate: 60 * 60 * 24, tags: ["landlord-properties"] },
+      cache: "no-store"
+      // cache: "force-cache",
+      // next: { revalidate: 60 * 60 * 24, tags: ["landlord-properties"] },
     }
   )
 

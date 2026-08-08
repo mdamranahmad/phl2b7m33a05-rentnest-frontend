@@ -30,8 +30,9 @@ export const adminGetAllRentalsAction = async ({
       headers: {
         Cookie: `accessToken=${accessToken}`,
       },
-      cache: "force-cache",
-      next: { revalidate: 60 * 60 * 24, tags: ["admin-users"] },
+      // cache: "force-cache",
+      cache: "no-cache",
+      // next: { revalidate: 60 * 60 * 24, tags: ["admin-users"] },
     }
   )
 

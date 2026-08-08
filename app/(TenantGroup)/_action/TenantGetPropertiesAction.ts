@@ -30,8 +30,9 @@ export const TenantGetPropertiesAction = async ({
       headers: {
         Cookie: `accessToken=${accessToken}`,
       },
-      cache: "force-cache",
-      next: { revalidate: 60 * 60 * 24, tags: ["properties"] },
+      cache: "no-store"
+      // cache: "force-cache",
+      // next: { revalidate: 60 * 60 * 24, tags: ["properties"] },
     }
   )
 

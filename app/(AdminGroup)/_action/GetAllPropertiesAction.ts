@@ -30,8 +30,9 @@ export const adminGetAllPropertiesAction = async ({
       headers: {
         Cookie: `accessToken=${accessToken}`,
       },
-      cache: "force-cache",
-      next: { revalidate: 60 * 60 * 24, tags: ["admin-properties"] },
+      cache: "no-store",
+      // cache: "force-cache",
+      // next: { revalidate: 60 * 60 * 24, tags: ["admin-properties"] },
     }
   )
 
