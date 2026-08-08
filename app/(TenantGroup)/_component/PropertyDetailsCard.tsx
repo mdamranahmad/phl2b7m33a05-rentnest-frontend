@@ -17,6 +17,8 @@ import {
   Heart,
   UserCheck,
   Building,
+  Star,
+  MessageSquarePlus,
 } from "lucide-react"
 import Link from "next/link"
 
@@ -26,6 +28,17 @@ import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Textarea } from "@/components/ui/textarea"
+import { Label } from "@/components/ui/label"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
 import {
   Tooltip,
   TooltipContent,
@@ -35,7 +48,9 @@ import {
 import { AvailabilityStatus } from "@/lib/types"
 import { toast } from "sonner"
 import { SubmitRentalRequestAction } from "../_action/SubmitRentalRequestAction"
+// import { submitPropertyReviewAction } from "../_action/submitPropertyReviewAction"
 import { useRouter } from "next/navigation"
+import { SubmitReviewAction } from "../_action/SubmitReviewAction"
 
 export interface Property {
   id: string
@@ -73,6 +88,14 @@ export default function PropertyDetailsCard({
 }) {
   const [isSaved, setIsSaved] = useState(false)
   const [loading, setLoading] = useState(false)
+
+  // Review Dialog State
+  const [isReviewOpen, setIsReviewOpen] = useState(false)
+  const [rating, setRating] = useState<number>(5)
+  const [hoverRating, setHoverRating] = useState<number>(0)
+  const [comment, setComment] = useState("")
+  const [isSubmittingReview, setIsSubmittingReview] = useState(false)
+
   const router = useRouter()
 
   const galleryImages =
@@ -96,21 +119,52 @@ export default function PropertyDetailsCard({
     if (!property?.id) return
     try {
       setLoading(true)
-
       const payload = { propertyId: property.id }
-
       const result = await SubmitRentalRequestAction(property.id, payload)
 
       if (result.success) {
         router.refresh()
         toast.success(result.message)
       }
-
-      // onActionChange?.()
     } catch (error) {
       console.error("Failed to submit rental request for property:", error)
     } finally {
       setLoading(false)
+    }
+  }
+
+  const handleReviewSubmit = async (e: React.SubmitEvent) => {
+    e.preventDefault()
+    if (!comment.trim()) {
+      toast.error("Please enter a review comment")
+      return
+    }
+
+    try {
+      setIsSubmittingReview(true)
+
+      const payload = {
+        propertyId: property.id,
+        rating,
+        comment,
+      }
+
+      const result = await SubmitReviewAction(payload)
+
+      if (result.success) {
+        toast.success(result.message)
+        setIsReviewOpen(false)
+        setComment("")
+        setRating(5)
+        router.refresh()
+      } else {
+        toast.error("Failed to submit review")
+      }
+    } catch (error) {
+      console.error("Error submitting review:", error)
+      toast.error("An error occurred while submitting your review")
+    } finally {
+      setIsSubmittingReview(false)
     }
   }
 
@@ -122,9 +176,7 @@ export default function PropertyDetailsCard({
           <div className="flex items-center justify-between">
             <Link
               href="/properties"
-              // variant="outline"
-              // size="sm"
-              className="border-white/10 bg-white/5 text-slate-200 hover:bg-white/10"
+              className="inline-flex items-center rounded-md border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-white/10"
             >
               <ArrowLeft className="mr-2 h-4 w-4" />
               Back to Properties
@@ -133,40 +185,26 @@ export default function PropertyDetailsCard({
             <div className="flex items-center gap-2">
               <Tooltip>
                 <TooltipTrigger
-                  render={
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => setIsSaved(!isSaved)}
-                      className={`border-white/10 ${
-                        isSaved
-                          ? "border-rose-500/30 bg-rose-500/20 text-rose-400 hover:bg-rose-500/30"
-                          : "bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white"
-                      }`}
-                    >
-                      <Heart
-                        className={`h-4 w-4 ${isSaved ? "fill-rose-400" : ""}`}
-                      />
-                    </Button>
-                  }
-                ></TooltipTrigger>
+                  onClick={() => setIsSaved(!isSaved)}
+                  className={`inline-flex h-9 w-9 items-center justify-center rounded-md border border-white/10 text-xs font-medium transition-colors ${
+                    isSaved
+                      ? "border-rose-500/30 bg-rose-500/20 text-rose-400 hover:bg-rose-500/30"
+                      : "bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white"
+                  }`}
+                >
+                  <Heart
+                    className={`h-4 w-4 ${isSaved ? "fill-rose-400" : ""}`}
+                  />
+                </TooltipTrigger>
                 <TooltipContent>
                   <p>{isSaved ? "Saved to favorites" : "Save property"}</p>
                 </TooltipContent>
               </Tooltip>
 
               <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      className="border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white"
-                    >
-                      <Share2 className="h-4 w-4" />
-                    </Button>
-                  }
-                ></TooltipTrigger>
+                <TooltipTrigger className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-white/10 bg-white/5 text-xs font-medium text-slate-300 transition-colors hover:bg-white/10 hover:text-white">
+                  <Share2 className="h-4 w-4" />
+                </TooltipTrigger>
                 <TooltipContent>
                   <p>Share Property</p>
                 </TooltipContent>
@@ -197,7 +235,7 @@ export default function PropertyDetailsCard({
                 </div>
               </div>
             ) : (
-              <div className="flex h-80 flex-col items-center justify-center gap-3 bg-linear-to-b from-slate-900 to-slate-950 p-6 text-center">
+              <div className="flex h-80 flex-col items-center justify-center gap-3 bg-gradient-to-b from-slate-900 to-slate-950 p-6 text-center">
                 <Avatar className="h-16 w-16 border border-white/10 bg-white/5">
                   <AvatarFallback className="bg-transparent text-slate-500">
                     <Home className="h-8 w-8" />
@@ -245,7 +283,6 @@ export default function PropertyDetailsCard({
                 >
                   <Building className="h-3 w-3" />
                   ID: {property.id.slice(0, 8)}
-                  {/* ID: {property.id} */}
                 </Badge>
                 <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
                   {property.title}
@@ -347,7 +384,7 @@ export default function PropertyDetailsCard({
                   )}
 
                   <Button
-                    disabled={!isAvailable}
+                    disabled={!isAvailable || loading}
                     onClick={handleSubmitRentalRequest}
                     className={`w-full text-xs font-bold ${
                       isAvailable
@@ -355,10 +392,101 @@ export default function PropertyDetailsCard({
                         : "bg-slate-800 text-slate-500"
                     }`}
                   >
-                    {isAvailable
-                      ? "Submit Rental Request"
-                      : "Property Unavailable"}
+                    {loading
+                      ? "Submitting..."
+                      : isAvailable
+                        ? "Submit Rental Request"
+                        : "Property Unavailable"}
                   </Button>
+
+                  {/* Leave a Review Modal Trigger */}
+                  <Dialog open={isReviewOpen} onOpenChange={setIsReviewOpen}>
+                    <DialogTrigger className="inline-flex h-9 w-full items-center justify-center rounded-md border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-slate-200 transition-colors hover:bg-white/10 hover:text-white focus:outline-none">
+                      <MessageSquarePlus className="mr-2 h-4 w-4 text-amber-400" />
+                      Leave a Review
+                    </DialogTrigger>
+
+                    <DialogContent className="border-white/10 bg-slate-900 text-slate-100 sm:max-w-md [&>button]:rounded-xl [&>button]:border [&>button]:border-white/20 [&>button]:bg-white/10 [&>button]:text-white [&>button]:opacity-80 [&>button]:backdrop-blur-md [&>button]:transition-all [&>button]:hover:bg-white/20 [&>button]:hover:text-white [&>button]:hover:opacity-100 [&>button]:focus:ring-2 [&>button]:focus:ring-white/40">
+                      <form onSubmit={handleReviewSubmit}>
+                        <DialogHeader>
+                          <DialogTitle className="text-lg text-white">
+                            Write a Review
+                          </DialogTitle>
+                          <DialogDescription className="text-xs text-slate-400">
+                            Share your feedback for &ldquo;{property.title}
+                            &rdquo;.
+                          </DialogDescription>
+                        </DialogHeader>
+
+                        <div className="my-6 space-y-4">
+                          {/* Interactive Star Rating */}
+                          <div className="space-y-2">
+                            <Label className="text-xs text-slate-300">
+                              Rating
+                            </Label>
+                            <div className="flex items-center gap-1">
+                              {[1, 2, 3, 4, 5].map((star) => (
+                                <button
+                                  type="button"
+                                  key={star}
+                                  onClick={() => setRating(star)}
+                                  onMouseEnter={() => setHoverRating(star)}
+                                  onMouseLeave={() => setHoverRating(0)}
+                                  className="p-1 focus:outline-none"
+                                >
+                                  <Star
+                                    className={`h-6 w-6 transition-colors ${
+                                      star <= (hoverRating || rating)
+                                        ? "fill-amber-400 text-amber-400"
+                                        : "text-slate-600"
+                                    }`}
+                                  />
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+
+                          {/* Comment Field */}
+                          <div className="space-y-2">
+                            <Label
+                              htmlFor="review-comment"
+                              className="text-xs text-slate-300"
+                            >
+                              Your Review
+                            </Label>
+                            <Textarea
+                              id="review-comment"
+                              rows={4}
+                              placeholder="Write your thoughts about the property..."
+                              value={comment}
+                              onChange={(e) => setComment(e.target.value)}
+                              className="border-white/10 bg-slate-950 text-slate-200 placeholder:text-slate-500 focus-visible:ring-emerald-500"
+                            />
+                          </div>
+                        </div>
+
+                        <DialogFooter className="gap-2 sm:gap-0">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            onClick={() => setIsReviewOpen(false)}
+                            className="text-xs text-slate-400 hover:bg-white/5 hover:text-white"
+                          >
+                            Cancel
+                          </Button>
+                          <Button
+                            type="submit"
+                            disabled={isSubmittingReview}
+                            className="bg-emerald-500 text-xs font-bold text-slate-950 hover:bg-emerald-400"
+                          >
+                            {isSubmittingReview
+                              ? "Submitting..."
+                              : "Submit Review"}
+                          </Button>
+                        </DialogFooter>
+                      </form>
+                    </DialogContent>
+                  </Dialog>
 
                   <Separator className="my-4 bg-white/10" />
 

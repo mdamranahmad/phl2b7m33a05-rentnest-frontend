@@ -4,6 +4,7 @@ import { getUserProfileAction } from "@/app/(AuthGroup)/_actions/getUserProfileA
 import { DashboardLayout } from "@/components/shared/DashboardLayout"
 import { redirect } from "next/navigation"
 import { TenantView } from "../_component/TenantView"
+import { TenantDashboardLayout } from "../_component/TenantDashboardLayout"
 
 export default async function TenantDashboardPage() {
   const userProfile = await getUserProfileAction()
@@ -33,9 +34,9 @@ export default async function TenantDashboardPage() {
       </div> */}
 
       {/* Dashboard View Component */}
-      <DashboardLayout user={userProfile.data} activeTab="Overview">
+      <TenantDashboardLayout user={userProfile.data} activeTab="Overview">
         {userProfile.data.role === "TENANT" && <TenantView />}
-      </DashboardLayout>
+      </TenantDashboardLayout>
     </div>
   )
 }

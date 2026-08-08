@@ -296,3 +296,18 @@ export interface IPaymentDetails {
     updatedAt: string
   }
 }
+
+export interface IReview {
+  id: string
+  rating: number
+  comment: string | null
+  propertyId: string
+  reviewerId: string
+  createdAt: string
+  updatedAt: string
+  // Optional relations if expanded by your backend
+  reviewer?: {
+    name?: string
+    avatar?: string
+  }
+}

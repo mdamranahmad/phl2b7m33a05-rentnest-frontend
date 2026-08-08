@@ -11,7 +11,6 @@ export default async function PropertyDetailsPage({
   const response = await GetPropertyDetailsAction(id)
   
   const property = response?.data || []
-console.log("response: ", property)
 
   // Fetch data directly on the server page
 
