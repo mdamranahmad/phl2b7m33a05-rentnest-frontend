@@ -1,7 +1,7 @@
 "use server"
 
 import { cookies } from "next/headers"
-import { revalidatePath } from "next/cache"
+import { revalidatePath, revalidateTag } from "next/cache"
 
 export const onUpdateRentRequestStatusAction = async (
   requestId: string,
@@ -24,14 +24,14 @@ export const onUpdateRentRequestStatusAction = async (
       method: "PATCH",
       headers: {
         Cookie: `accessToken=${accessToken}`,
-        "content-type" : "application/json"
+        "content-type": "application/json",
       },
+      next: { tags: ["properties", "rent-requests"] },
       body: JSON.stringify(payload),
     }
   )
 
   const result = await res.json()
-
 
   if (res.ok) {
     revalidatePath(`/landlord/requests/${requestId}`)

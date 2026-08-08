@@ -21,6 +21,7 @@ export const SubmitRentalRequestAction = async (id: string, payload: any) => {
       Cookie: `accessToken=${accessToken}`,
       "content-type": "application/json",
     },
+    next: { tags: ["properties"] },
     body: JSON.stringify(payload),
     cache: "no-store",
     // cache: "no-cache",
@@ -29,7 +30,6 @@ export const SubmitRentalRequestAction = async (id: string, payload: any) => {
   const result = await res.json()
   if (res.ok) {
     // 3. Invalidate cached data for the property list and detail routes
-    revalidateTag("properties", "TENANT")
     revalidatePath("/properties")
     revalidatePath(`/properties/${id}`)
   }
