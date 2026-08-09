@@ -1,10 +1,5 @@
 "use server"
-
-import { jwtUtils } from "@/app/services/jwt"
 import { RegistrationState } from "@/lib/types"
-import { SignOptions } from "jsonwebtoken"
-import { cookies } from "next/headers"
-import { redirect } from "next/navigation"
 
 export const registrationAction = async (
   previousState: RegistrationState,
@@ -31,29 +26,6 @@ export const registrationAction = async (
   })
 
   const result = await res.json()
-
-  // if (result?.success) {
-  //   const cookieStore = await cookies()
-
-  //   const tokenPayload = {
-  //     id: result.data.id,
-  //     name: result.data.name,
-  //     email: result.data.email,
-  //     role: result.data.role,
-  //   }
-
-  //   const accessToken = jwtUtils.createToken(
-  //     tokenPayload,
-  //     process.env.JWT_SECRET_KEY as string,
-  //     process.env.JWT_SECRET_KEY_EXPIRES_IN as SignOptions
-  //   )
-
-  //   cookieStore.set("accessToken", accessToken, {
-  //     httpOnly: true,
-  //     maxAge: 60 * 60 * 24,
-  //     sameSite: "lax",
-  //   })
-  // }
 
   return result
 }

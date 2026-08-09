@@ -31,10 +31,10 @@ const RegistrationPage = () => {
       <div className="rounded-50 z-10 w-full max-w-md space-y-6 rounded-lg border border-white/25 border-t-white/50 bg-slate-950/15 p-8 shadow-lg backdrop-blur-md dark:bg-white/10">
         <div className="space-y-2 text-center">
           <h1 className="text-3xl font-bold text-slate-200 drop-shadow-md">
-            Welcome Back
+            Welcome to RentNest
           </h1>
           <p className="text-slate-300">
-            Enter your credentials to access your account
+            Register yourself to create your account
           </p>
         </div>
         <RegistrationForm />

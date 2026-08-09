@@ -1,9 +1,10 @@
 "use client"
 
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import Image from "next/image"
 import HeroImage from "@/public/HeroImage.jpg"
 import { motion } from "framer-motion"
+import Link from "next/link"
 export default function Home() {
   return (
     <div className="relative min-h-screen selection:bg-primary selection:text-primary-foreground">
@@ -163,17 +164,27 @@ export default function Home() {
 
             <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row">
               {/* Primary Tenant Button */}
-              <Button size="lg" className="px-8 font-semibold shadow-xl">
+              <Link
+                href="/auth/register"
+                className={buttonVariants({
+                  size: "lg",
+                  className: "px-8 font-semibold shadow-xl",
+                })}
+              >
                 Sign Up as Tenant
-              </Button>
+              </Link>
 
               {/* High Contrast Landlord Button (Solid White Card-Style) */}
-              <Button
-                size="lg"
-                className="border border-white bg-white px-8 font-semibold text-slate-950 shadow-xl hover:bg-slate-100"
+              <Link
+                href="/auth/register"
+                className={buttonVariants({
+                  size: "lg",
+                  className:
+                    "border border-white bg-white px-8 font-semibold text-slate-950 shadow-xl hover:bg-slate-100",
+                })}
               >
                 Become a Landlord
-              </Button>
+              </Link>
             </div>
           </section>
         </div>
