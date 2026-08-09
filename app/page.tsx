@@ -1,6 +1,6 @@
 "use client"
 
-import { Button, buttonVariants } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import Image from "next/image"
 import HeroImage from "@/public/HeroImage.jpg"
 import { motion } from "framer-motion"

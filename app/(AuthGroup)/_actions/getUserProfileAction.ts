@@ -23,7 +23,7 @@ export const getUserProfileAction = async () => {
     //   tags: ["my-profile"],
     // },
 
-    cache: "no-store"
+    cache: "no-store",
     // Will have to have a look on this process
     // cache: "force-cache",
     // next: {

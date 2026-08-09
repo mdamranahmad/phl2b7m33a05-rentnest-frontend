@@ -1,5 +1,4 @@
 import { getUserProfileAction } from "@/app/(AuthGroup)/_actions/getUserProfileAction"
-import { DashboardLayout } from "@/components/shared/DashboardLayout"
 import { redirect } from "next/navigation"
 import { AdminView } from "../../_component/AdminView"
 

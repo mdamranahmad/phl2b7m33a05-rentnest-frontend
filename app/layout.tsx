@@ -4,7 +4,6 @@ import "./globals.css"
 import { Navbar } from "@/components/shared/navbar"
 import { Toaster } from "@/components/ui/sonner"
 import { getCachedUserProfile } from "@/lib/auth"
-import { redirect } from "next/navigation"
 import { UserProvider } from "@/components/provider/UserProvider"
 
 export const metadata: Metadata = {
