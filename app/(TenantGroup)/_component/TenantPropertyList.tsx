@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { IMetadata, IProperty } from "@/lib/types"
 import {
@@ -11,8 +11,9 @@ import {
   Search,
   Sparkles,
 } from "lucide-react"
-import PropertyCard from "@/components/shared/PropertyCard"
 import TenantPropertyCard from "./TenantPropertyCard"
+import { Category } from "@/app/(AdminGroup)/_component/AdminView"
+import { TenantGetCategoriesAction } from "../_action/TenantGetCategoriesAction"
 
 interface LandlordPropertiesListProps {
   initialQuery: Record<string, string | string[] | undefined>
@@ -25,10 +26,26 @@ export default function TenantPropertiesList({
   properties,
   metadata,
 }: LandlordPropertiesListProps) {
+  const [categories, setCategories] = useState<Category[]>([])
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    fetchCategories()
+  }, [])
+
+  const fetchCategories = async () => {
+    try {
+      // Replace with your actual fetch server action
+      const res = await TenantGetCategoriesAction()
+      console.log(res)
+      if (res.success) setCategories(res.data)
+    } catch (error) {
+      console.error("Failed to load categories:", error)
+    } 
+  }
 
   // URL-driven filter handlers
   const updateUrlParams = (key: string, value: string) => {
@@ -138,15 +155,15 @@ export default function TenantPropertiesList({
               <option value="ALL" className="bg-slate-900 text-slate-200">
                 All Types
               </option>
-              <option value="HOUSE" className="bg-slate-900 text-slate-200">
-                House
-              </option>
-              <option value="APARTMENT" className="bg-slate-900 text-slate-200">
-                Apartment
-              </option>
-              <option value="STUDIO" className="bg-slate-900 text-slate-200">
-                Studio
-              </option>
+              {categories.map((cat) => (
+                <option
+                  key={cat.id}
+                  value="HOUSE"
+                  className="bg-slate-900 text-slate-200"
+                >
+                  {cat.categoryType}
+                </option>
+              ))}
             </select>
           </div>
         </div>

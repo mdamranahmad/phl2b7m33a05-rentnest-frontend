@@ -29,7 +29,7 @@ interface SidebarItem {
 }
 
 const SIDEBAR_NAV: SidebarItem[] = [
-  { label: "Dashboard", icon: LayoutDashboard, href: "/tenant" },
+  { label: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
   { label: "My Applications", icon: FileText, href: "/rentals" },
   { label: "Active Lease", icon: KeyRound, href: "/tenant/lease" },
   { label: "Payments", icon: CreditCard, href: "/payment" },

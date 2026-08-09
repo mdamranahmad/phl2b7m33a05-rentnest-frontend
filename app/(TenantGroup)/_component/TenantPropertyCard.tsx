@@ -69,7 +69,7 @@ export const TenantPropertyCard = ({ property }: { property: IProperty }) => {
           alt={property.title}
           className="h-full w-full transform-gpu object-cover transition-transform duration-500 will-change-transform group-hover:scale-105"
         />
-        <div className="pointer-events-none absolute inset-x-0 -top-1 -bottom-1 bg-linear-to-t from-slate-950/90 via-slate-950/20 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 inset-0 bg-linear-to-t from-slate-950/90 via-slate-950/20 to-transparent" />
 
         {/* Top Badges */}
         <div className="absolute top-3 left-3 flex items-center gap-2">

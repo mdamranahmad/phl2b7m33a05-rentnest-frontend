@@ -311,3 +311,7 @@ export interface IReview {
     avatar?: string
   }
 }
+
+export interface ICategory {
+  categoryType: string
+}
