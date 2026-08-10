@@ -176,7 +176,7 @@ export const TenantDashboardLayout = ({
 
           {/* Subscription Status Card inside Sidebar */}
           <div className="pt-4">
-            <div className="relative overflow-hidden rounded-2xl border border-sky-500/20 bg-gradient-to-b from-sky-950/40 to-slate-900/60 p-4 backdrop-blur-xl">
+            <div className="relative overflow-hidden rounded-2xl border border-sky-500/20 bg-linear-to-b from-sky-950/40 to-slate-900/60 p-4 backdrop-blur-xl">
               <div className="pointer-events-none absolute -top-6 -right-6 h-20 w-20 rounded-full bg-sky-500/10 blur-xl" />
 
               <div className="flex items-center justify-between">
